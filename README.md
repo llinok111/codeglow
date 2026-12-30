@@ -1,11 +1,11 @@
 # CodeGlow — AI Coding Assistant with Clearly Labeled Ads
 
-[![Status: Beta — early preview](https://img.shields.io/badge/status-Beta%20%E2%80%94%20early%20preview-B45309)](https://github.com/llinok111/codeglow/releases/tag/v0.1.0-beta)
+[![Status: Beta — early preview](https://img.shields.io/badge/status-Beta%20%E2%80%94%20early%20preview-B45309)](https://github.com/llinok111/codeglow/releases/tag/v0.2.0-beta)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4F46E5.svg)](LICENSE)
 [![CI](https://github.com/llinok111/codeglow/actions/workflows/ci.yml/badge.svg)](https://github.com/llinok111/codeglow/actions/workflows/ci.yml)
 [![Node.js >= 24](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](package.json)
 
-> **Beta — early preview, APIs and data may change.** CodeGlow `v0.1.0-beta` is a public demo beta: run it locally, kick the tires, and tell us what breaks. See the [v0.1.0-beta release notes](https://github.com/llinok111/codeglow/releases/tag/v0.1.0-beta) and the [landing page](https://llinok111.github.io/codeglow/).
+> **Beta — early preview, APIs and data may change.** CodeGlow `v0.2.0-beta` is the second public demo beta: 16 reliability, privacy, and UX bug fixes plus a UI color/detail refresh on top of `v0.1.0-beta`. Run it locally, kick the tires, and tell us what breaks. See the [v0.2.0-beta release notes](https://github.com/llinok111/codeglow/releases/tag/v0.2.0-beta) and the [landing page](https://llinok111.github.io/codeglow/).
 
 **CodeGlow is an English-first AI coding assistant for developers with a clearly labeled ad slot above the chat composer**, a self-hosted direct-sold ad server, consent-gated personalized ads, and a real-time admin console for reviewing orders and monitoring delivery, billing, and personalization metrics.
 
@@ -35,6 +35,14 @@
 | ![Advertise page with rate card, quote calculator, and application form](docs/screenshots/advertise-page.png) | ![Admin console delivery overview](docs/screenshots/admin-dashboard.png) |
 
 More screenshots (mobile, privacy settings, admin review modal, Chinese UI) live in [`docs/screenshots/`](docs/screenshots).
+
+---
+
+## What's new in v0.2.0-beta
+
+- **16 bug fixes** across chat, consent, scheduling, billing quotes, storage edge cases, and multi-tab sync: retry after a failed regenerate, long-conversation payload trimming, consent-save failure rollback with an inline error, blocked `sessionStorage`, language switching no longer re-serves ads, cross-tab consent / chat / theme / language sync, stale `consent_version` handling, timezone-aware scheduling and "today" boundaries, flat-rate quotes with an empty budget, admin re-review note prefill, localized chat errors and admin kicker, and emoji-safe truncation.
+- **UI color & detail polish**: refined light/dark border, surface, and shadow tokens, KPI icon colors, active states, hover/focus feedback, and long-label wrapping.
+- **Tests**: 13 Vitest files / 154 tests, plus browser QA (303 end-to-end assertions).
 
 ---
 
@@ -273,13 +281,14 @@ npm test
 Browser checks (optional, require a local Chromium/Edge and `npm run build` first):
 
 ```bash
-node qa/e2e.mjs             # end-to-end flows + screenshots (port 8792, plus a default-config instance on 8797)
-node qa/contrast-audit.mjs  # computed-style WCAG contrast audit across pages and both themes
+node qa/e2e.mjs               # end-to-end flows + screenshots (port 8792, plus a default-config instance on 8797)
+node qa/contrast-audit.mjs    # computed-style WCAG contrast audit across pages and both themes
+node qa/banner-heading-audit.mjs  # consent banner geometry, heading hierarchy, default-config flow
 ```
 
-`qa/e2e.mjs` includes a default-config phase (no `AD_MIN_INTERVAL_SECONDS` / `AD_FREQ_CAP_PER_SESSION` overrides) that verifies Reject → non-personalized paid ad, Accept/Customize + chat → personalized ad with "Matched topics" in the Why panel, reload within the cooldown, consent banner geometry, hit targets, heading hierarchy, and mobile copy truncation. Screenshots default to `renders/e2e/` and can be redirected with `E2E_ART_DIR`.
+`qa/e2e.mjs` includes a default-config phase (no `AD_MIN_INTERVAL_SECONDS` / `AD_FREQ_CAP_PER_SESSION` overrides) that verifies Reject → non-personalized paid ad, Accept/Customize + chat → personalized ad with "Matched topics" in the Why panel, reload within the cooldown, consent banner geometry, hit targets, heading hierarchy, and mobile copy truncation, plus a regression phase for chat retry/long payloads, language switching, consent-save failure, multi-tab sync, stale consent versions, timezone offsets, and admin re-review. Screenshots default to `renders/e2e/`, `renders/contrast-audit/`, and `renders/banner-audit/`, and can be redirected with `E2E_ART_DIR`.
 
-The Vitest suite covers:
+The Vitest suite (13 files / 154 tests) covers:
 
 - `tests/ads-serving.test.ts` — serving rules, placement/device/language targeting, house fallback, frequency capping, consent gate, GPC.
 - `tests/ads-tracking.test.ts` — impression/click idempotency, token expiry, billing integrity after pause/reject/exhaustion (non-billable `410`), CPC/CPM/flat math.
@@ -289,6 +298,10 @@ The Vitest suite covers:
 - `tests/personalization-serving.test.ts` — undecided → house only, reject → non-personalized, opt-in matching, multi-topic `why`, no-match, GPC, expiry, sensitive suppression, deletion, caps/budget, personalized impression metrics.
 - `tests/serving-timing.test.ts` — default min-interval/frequency-cap timing hints (`next_eligible_at`, `retry_after_ms`), topic-matched campaign priority with contextual fallback.
 - `tests/ad-refresh.test.ts` — client refresh coalescing logic: topic diffing, cooldown-aware deferral, min-interval retry, cached paid-ad reuse guards.
+- `tests/client-chat.test.ts` — chat payload trimming for long conversations, retry history, code-point-safe truncation, multi-tab session merge/delete.
+- `tests/timezone-schedule.test.ts` — timezone-offset-aware scheduling dates and "today" boundaries.
+- `tests/flat-budget.test.ts` — flat-rate quote and submit with an empty budget field.
+- `tests/consent-version.test.ts` — stale consent versions are ignored and the banner re-appears.
 - `tests/deploy-hardening.test.ts` — production token refusal, env parsing, OpenAI config, rate limits, security headers/HSTS, log redaction, Docker/deploy artifact checks, backup create/verify/restore.
 
 ---
@@ -376,7 +389,7 @@ Dockerfile, docker-compose.yml, .dockerignore, .env.example, DEPLOY.md, LICENSE
 
 ## Known limitations
 
-- **Beta status.** `v0.1.0-beta` is an early preview; APIs, database schema, pricing, and UI may change between releases.
+- **Beta status.** `v0.2.0-beta` is an early preview; APIs, database schema, pricing, and UI may change between releases.
 - **No online payments.** Advertisers submit applications; billing is tracked internally and invoiced separately. No card processor is integrated.
 - **No real ad network or external demand.** All ads are direct-sold and manually reviewed; the demo seed data is fictional.
 - **Legal templates only.** `/privacy` and `/terms` contain placeholders and are not legal advice.
@@ -390,7 +403,7 @@ Dockerfile, docker-compose.yml, .dockerignore, .env.example, DEPLOY.md, LICENSE
 
 ## Roadmap
 
-CodeGlow `v0.1.0-beta` is the first public demo beta. Planned next:
+CodeGlow `v0.2.0-beta` is the second public demo beta (bug fixes and a UI refresh on top of `v0.1.0-beta`). Planned next:
 
 - **Online payments & self-serve checkout** — card billing for CPM/CPC/Flat campaigns, receipts, and budget top-ups.
 - **Click-through interstitial (中间页)** — an in-app "You are leaving CodeGlow — this is an ad" page between the click and the advertiser's landing page, with a one-time redirect token.

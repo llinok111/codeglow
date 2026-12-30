@@ -49,7 +49,15 @@ export function PrivacySettingsPage() {
     setSaving(true);
     setActionMessage(null);
     try {
-      await saveConsent('custom', next);
+      const saved = await saveConsent('custom', next);
+      if (!saved) {
+        setActionMessage({
+          type: 'error',
+          text: t('Could not save your choice. Please try again.', '保存失败，请稍后重试。'),
+        });
+        await refreshState();
+        return;
+      }
       setActionMessage({
         type: 'success',
         text: next
@@ -78,7 +86,15 @@ export function PrivacySettingsPage() {
     setSaving(true);
     setActionMessage(null);
     try {
-      await saveConsent('reject_non_essential', false);
+      const saved = await saveConsent('reject_non_essential', false);
+      if (!saved) {
+        setActionMessage({
+          type: 'error',
+          text: t('Could not save your choice. Please try again.', '保存失败，请稍后重试。'),
+        });
+        await refreshState();
+        return;
+      }
       setActionMessage({
         type: 'success',
         text: t(

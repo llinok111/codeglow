@@ -197,7 +197,7 @@ async function auditPage(page, label) {
 
 async function main() {
   let healthy = false;
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < 320; i += 1) {
     try {
       const res = await fetch(`${BASE}/api/health`);
       if (res.ok) {
@@ -211,7 +211,7 @@ async function main() {
   }
   if (!healthy) throw new Error(`Server not healthy:\n${logs.join('')}`);
 
-  const browser = await chromium.launch({ executablePath: findBrowser(), headless: true, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ executablePath: findBrowser(), headless: true, args: ['--no-sandbox', '--force_high_performance_gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--use-angle=d3d11', '--enable-zero-copy'] });
   const report = { generatedAt: new Date().toISOString(), pages: [], totals: { violations: 0, smallText: 0 } };
 
   const audit = async (theme, label, url, setup, waitFor) => {

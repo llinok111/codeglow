@@ -1,7 +1,7 @@
 # CodeGlow 码光 · AI 编程助手（海外版）
 
-> **Beta — 早期预览版，API 与数据可能变化。** 当前版本 `v0.1.0-beta` 是公开演示 Beta：欢迎本地运行试用并在 Issues 反馈问题。  
-> 落地页：<https://llinok111.github.io/codeglow/> · 仓库：<https://github.com/llinok111/codeglow> · 发布说明：[v0.1.0-beta](https://github.com/llinok111/codeglow/releases/tag/v0.1.0-beta)
+> **Beta — 早期预览版，API 与数据可能变化。** 当前版本 `v0.2.0-beta` 是第二个公开演示 Beta：在 `v0.1.0-beta` 基础上修复 16 项功能缺陷并完成 UI 配色/细节二轮优化。欢迎本地运行试用并在 Issues 反馈问题。  
+> 落地页：<https://llinok111.github.io/codeglow/> · 仓库：<https://github.com/llinok111/codeglow> · 发布说明：[v0.2.0-beta](https://github.com/llinok111/codeglow/releases/tag/v0.2.0-beta)
 
 CodeGlow 是面向开发者的英文优先 AI 编程助手：在聊天输入框上方提供**清晰标识的广告位**，内置**自建直客广告服务器**、**同意式个性化广告**，以及实时**管理后台**（订单审核、投放/计费/个性化统计）。
 
@@ -14,6 +14,14 @@ CodeGlow 是面向开发者的英文优先 AI 编程助手：在聊天输入框�
 > 法律声明：`/privacy` 与 `/terms` 为英文模板草稿，含 `[Company Name]`、`[Contact Email]`、`[Company Address]`、`[Jurisdiction]` 等占位符，不构成法律意见。上线前请替换占位符并由专业律师审阅。
 
 英文完整文档见 [README.md](README.md)，部署说明见 [DEPLOY.md](DEPLOY.md)，Beta 发布贴与广告主招商文案草稿见 [docs/launch-post.md](docs/launch-post.md)。
+
+---
+
+## v0.2.0-beta 更新
+
+- **16 项功能缺陷修复**：聊天失败重试与长对话载荷裁剪、同意保存失败回滚与错误提示、`sessionStorage` 被禁时的会话兜底、切换界面语言不再触发重新投放广告、多标签页同意/聊天/主题/语言同步、旧 `consent_version` 处理、按时区计算排期与“今天”边界、Flat 计费空预算报价提交、Admin 重新审核备注预填、聊天错误与后台 kicker 本地化、emoji 安全截断等。
+- **UI 配色与细节优化**：浅/深色边框、表面与阴影 token 微调，KPI 图标配色、active 态、悬停/焦点反馈与长标签换行。
+- **测试**：Vitest 13 个文件 / 154 个用例，浏览器端到端 QA 303 条断言。
 
 ---
 
@@ -174,8 +182,8 @@ npm run backup      # 使用 VACUUM INTO 生成一致性备份并校验 integrit
 ## 测试与部署
 
 - `npm test`：覆盖投放规则、追踪与计费完整性（含暂停/驳回/耗尽后不计费）、USD 报价与主题校验、管理审核流程、聊天与 prompt 隔离、同意/GPC/撤回/删除、13 类敏感主题、26 主题提取、个性化投放与统计、生产加固、部署文件与备份恢复。
-- 浏览器检查（可选，需本机 Chromium/Edge 且先 `npm run build`）：`node qa/e2e.mjs`（端到端流程 + 截图，自起 8792 端口服务，并在 8797 端口以默认频控配置复验同意后广告刷新链路；截图默认写入 `renders/e2e/`，可用 `E2E_ART_DIR` 覆盖）、`node qa/contrast-audit.mjs`（浅/深两套主题的 WCAG 对比度审计）。
-- 单测补充：`tests/serving-timing.test.ts`（默认频控下的 `next_eligible_at` / `retry_after_ms` 时序提示与主题优先投放）、`tests/ad-refresh.test.ts`（前端刷新合并/冷却等待/缓存复用逻辑）。
+- 浏览器检查（可选，需本机 Chromium/Edge 且先 `npm run build`）：`node qa/e2e.mjs`（端到端流程 + 截图，自起 8792 端口服务，并在 8797 端口以默认频控配置复验同意后广告刷新链路，另含聊天重试/长对话、语言切换、同意保存失败、多标签同步、旧同意版本、时区偏移与后台重新审核的回归阶段；截图默认写入 `renders/e2e/`，可用 `E2E_ART_DIR` 覆盖）、`node qa/contrast-audit.mjs`（浅/深两套主题的 WCAG 对比度审计，默认输出 `renders/contrast-audit/`）、`node qa/banner-heading-audit.mjs`（同意横幅几何、标题层级与默认配置链路，默认输出 `renders/banner-audit/`）。
+- 单测补充：`tests/serving-timing.test.ts`（默认频控下的 `next_eligible_at` / `retry_after_ms` 时序提示与主题优先投放）、`tests/ad-refresh.test.ts`（前端刷新合并/冷却等待/缓存复用逻辑）、`tests/client-chat.test.ts`（长对话载荷裁剪、重试历史、码点截断、多标签会话合并/删除）、`tests/timezone-schedule.test.ts`（时区偏移排期与“今天”边界）、`tests/flat-budget.test.ts`（Flat 空预算报价与提交）、`tests/consent-version.test.ts`（旧同意版本重新弹横幅）。
 - 部署：参见 [DEPLOY.md](DEPLOY.md)（Docker、Docker Compose、Fly.io Free、Render、VPS、生产检查清单、备份与凭据交接）。
 
 ---
@@ -218,7 +226,7 @@ npm run backup      # 使用 VACUUM INTO 生成一致性备份并校验 integrit
 
 ## 已知限制
 
-- 当前为 `v0.1.0-beta` 早期预览版，API、数据库结构、价格与 UI 可能随版本变化。
+- 当前为 `v0.2.0-beta` 早期预览版，API、数据库结构、价格与 UI 可能随版本变化。
 - 未集成在线支付：申请通过后由线下/人工开票结算。
 - 不接入真实广告网络；演示数据为虚构内容。
 - `/privacy` 与 `/terms` 为英文模板，占位符需替换并经律师审阅。
@@ -230,6 +238,8 @@ npm run backup      # 使用 VACUUM INTO 生成一致性备份并校验 integrit
 ---
 
 ## 路线图（Beta 之后）
+
+CodeGlow `v0.2.0-beta` 是第二个公开演示 Beta（在 `v0.1.0-beta` 基础上修复缺陷并刷新 UI）。后续计划：
 
 - **在线支付与自助结账**：CPM / CPC / Flat 活动支持卡片支付、收据与预算充值。
 - **点击中间页**：点击广告后先展示站内 "You are leaving CodeGlow — this is an ad" 中间页，再以一次性令牌跳转落地页。

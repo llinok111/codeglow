@@ -119,7 +119,7 @@ async function main() {
   server.stderr.on('data', (d) => serverLog.push(String(d)));
 
   let healthy = false;
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < 320; i += 1) {
     try {
       const res = await fetch(`${BASE}/api/health`);
       if (res.ok) {
@@ -136,7 +136,7 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: findBrowser(),
     headless: true,
-    args: ['--disable-dev-shm-usage', '--no-sandbox'],
+    args: ['--disable-dev-shm-usage', '--no-sandbox', '--force_high_performance_gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--use-angle=d3d11', '--enable-zero-copy'],
   });
 
   try {
@@ -997,7 +997,7 @@ async function main() {
       defaultServer.stdout.on('data', (d) => serverLog.push(String(d)));
       defaultServer.stderr.on('data', (d) => serverLog.push(String(d)));
       let defaultHealthy = false;
-      for (let i = 0; i < 80; i += 1) {
+      for (let i = 0; i < 320; i += 1) {
         try {
           const res = await fetch(`${DEFAULT_BASE}/api/health`);
           if (res.ok) {
@@ -1464,6 +1464,263 @@ async function main() {
       await page.keyboard.press('Escape');
       await page.waitForSelector('[data-testid="review-modal"]', { state: 'detached' });
       await context.close();
+    }
+
+    // ============================================================
+    // Phase 11 — Regression checks for bug fixes (chat retry/long payload, language switch, consent failure, multi-tab, stale consent, timezone offset, admin re-review)
+    // ============================================================
+    console.log('\nPhase 11: regression fixes — chat retry/long payload, language switch, consent failure, multi-tab, stale consent, timezone offset, admin re-review');
+    {
+      const reactivate = await adminApi('/api/admin/campaigns/cmp_nimbus_cpm/activate', { method: 'POST', body: '{}' });
+      check(reactivate.status === 200, 'phase 11: untargeted CPM campaign reactivated for regression checks');
+
+      // (a) Failed regenerate → Retry must resend ending with the user turn and succeed
+      {
+        const { context, page } = await openPage(browser, { width: 1280, height: 900 });
+        let chatCalls = 0;
+        const lastRoles = [];
+        await page.route('**/api/chat', async (route) => {
+          chatCalls += 1;
+          const body = JSON.parse(route.request().postData() || '{}');
+          lastRoles.push(body.messages?.[body.messages.length - 1]?.role);
+          if (chatCalls === 2) {
+            return route.fulfill({
+              status: 502,
+              contentType: 'application/json',
+              body: JSON.stringify({ error: { code: 'LLM_ERROR', message: 'Simulated model failure' } }),
+            });
+          }
+          return route.continue();
+        });
+        await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-testid="consent-reject"]');
+        await page.click('[data-testid="consent-reject"]');
+        await page.waitForTimeout(400);
+        await page.fill('[data-testid="composer-input"]', 'Write a debounce function in TypeScript');
+        await page.click('[data-testid="send-button"]');
+        await page.waitForSelector('[data-testid="assistant-message"]', { timeout: 15000 });
+        await page.click('[data-testid="msg-regenerate"]');
+        await page.waitForSelector('[data-testid="chat-error"]', { timeout: 15000 });
+        const errText = await page.locator('[data-testid="chat-error"]').innerText();
+        check(errText.includes('The model service is unavailable right now'), 'regression: failed regenerate shows the localized model-service message');
+        await page.click('.chat-error-retry');
+        await page.waitForSelector('[data-testid="chat-error"]', { state: 'detached', timeout: 15000 });
+        check(chatCalls === 3 && lastRoles[2] === 'user', `regression: retry after failed regenerate re-sends ending with the user turn (${lastRoles.join(' → ')})`);
+        check((await page.locator('[data-testid="assistant-message"]').count()) === 1, 'regression: retry replaces the reply without duplicating messages');
+        await page.unroute('**/api/chat');
+        await context.close();
+      }
+
+      // (b) Long conversation trims old turns instead of failing on the 60k total-character cap
+      {
+        const { context, page } = await openPage(browser, { width: 1280, height: 900 });
+        await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-testid="consent-reject"]');
+        await page.click('[data-testid="consent-reject"]');
+        await page.waitForTimeout(400);
+        await page.evaluate(() => {
+          const session = { id: 'e2e-long-session', title: 'Long session', createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+          for (let i = 0; i < 20; i += 1) {
+            session.messages.push({ id: `u${i}`, role: 'user', content: `Question ${i}: ${'x'.repeat(2500)}`, createdAt: Date.now() });
+            session.messages.push({ id: `a${i}`, role: 'assistant', content: `Answer ${i}: ${'y'.repeat(2500)}`, createdAt: Date.now() });
+          }
+          localStorage.setItem('cg_chat_sessions_v1', JSON.stringify([session]));
+          localStorage.setItem('cg_chat_current_v1', session.id);
+        });
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-testid="composer-input"]');
+        await page.fill('[data-testid="composer-input"]', 'Follow-up question after a long chat');
+        await page.click('[data-testid="send-button"]');
+        await page.waitForFunction(() => document.querySelectorAll('[data-testid="assistant-message"]').length >= 21, null, { timeout: 15000 });
+        check((await page.locator('[data-testid="chat-error"]').count()) === 0, 'regression: long conversation (>60k chars) still gets a reply');
+        await context.close();
+      }
+
+      // (c) UI language switch must not re-serve ads or replace a paid ad
+      {
+        const { context, page } = await openPage(browser, { width: 1280, height: 900 });
+        const serves = [];
+        page.on('response', async (res) => {
+          if (res.url().includes('/api/ads/serve')) {
+            const body = await res.json().catch(() => null);
+            serves.push({ type: body?.type, reason: body?.reason });
+          }
+        });
+        await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-testid="consent-accept"]');
+        await page.click('[data-testid="consent-accept"]');
+        await page.waitForSelector('[data-testid="ad-card"]:not(.ad-card-house)', { timeout: 15000 });
+        await page.waitForTimeout(500);
+        const servesBefore = serves.length;
+        await page.click('[data-testid="lang-zh"]');
+        await page.waitForTimeout(700);
+        const zhType = await page.locator('[data-testid="ad-card"]').getAttribute('data-ad-type');
+        await page.click('[data-testid="lang-en"]');
+        await page.waitForTimeout(700);
+        const enType = await page.locator('[data-testid="ad-card"]').getAttribute('data-ad-type');
+        check(serves.length === servesBefore, `regression: language switch issues no extra ad serve (${serves.length} vs ${servesBefore})`);
+        check(zhType === 'paid' && enType === 'paid', 'regression: paid ad stays visible across language switches');
+        await context.close();
+      }
+
+      // (d) Consent save failure rolls back the optimistic state; a retry succeeds
+      {
+        const { context, page } = await openPage(browser, { width: 1280, height: 900 });
+        let failConsent = true;
+        await page.route('**/api/privacy/consent', async (route) => {
+          if (route.request().method() === 'POST' && failConsent) {
+            return route.fulfill({
+              status: 500,
+              contentType: 'application/json',
+              body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Simulated failure' } }),
+            });
+          }
+          return route.continue();
+        });
+        await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-testid="consent-accept"]');
+        await page.click('[data-testid="consent-accept"]');
+        await page.waitForTimeout(700);
+        check((await page.locator('[data-testid="consent-banner"]').count()) === 1, 'regression: failed consent save keeps the banner visible');
+        check((await page.locator('[data-testid="consent-error"]').innerText()).includes('Could not save your choice'), 'regression: failed consent save shows an inline error');
+        check((await page.evaluate(() => localStorage.getItem('cg_consent_v1'))) === null, 'regression: failed consent save does not persist a local choice');
+        failConsent = false;
+        await page.click('[data-testid="consent-accept"]');
+        await page.waitForSelector('[data-testid="consent-banner"]', { state: 'detached', timeout: 15000 });
+        await page.waitForSelector('[data-testid="ad-card"]:not(.ad-card-house)', { timeout: 15000 });
+        check((await page.locator('[data-testid="ad-card"]').getAttribute('data-ad-type')) === 'paid', 'regression: retrying consent after a failure succeeds and serves a paid ad');
+        await page.unroute('**/api/privacy/consent');
+        await context.close();
+      }
+
+      // (e) Multi-tab consent sync + chat session merge/delete
+      {
+        const { context, page: tabA } = await openPage(browser, { width: 1280, height: 900 });
+        await tabA.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+        await tabA.waitForSelector('[data-testid="consent-accept"]');
+        const tabB = await context.newPage();
+        await tabB.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+        await tabB.waitForSelector('[data-testid="consent-banner"]');
+        await tabA.click('[data-testid="consent-accept"]');
+        await tabA.waitForSelector('[data-testid="ad-card"]:not(.ad-card-house)', { timeout: 15000 });
+        await tabB.waitForSelector('[data-testid="consent-banner"]', { state: 'detached', timeout: 15000 });
+        await tabB.waitForSelector('[data-testid="ad-card"]:not(.ad-card-house)', { timeout: 15000 });
+        check((await tabB.locator('[data-testid="ad-card"]').getAttribute('data-ad-type')) === 'paid', 'regression: accepting in one tab hides the banner and serves a paid ad in another open tab');
+
+        await tabA.fill('[data-testid="composer-input"]', 'Hello from tab A');
+        await tabA.click('[data-testid="send-button"]');
+        await tabA.waitForSelector('[data-testid="assistant-message"]', { timeout: 15000 });
+        await tabA.waitForTimeout(300);
+        await tabB.fill('[data-testid="composer-input"]', 'Hello from tab B');
+        await tabB.click('[data-testid="send-button"]');
+        await tabB.waitForSelector('[data-testid="assistant-message"]', { timeout: 15000 });
+        await tabB.waitForTimeout(500);
+        const storedTitles = await tabB.evaluate(() => JSON.parse(localStorage.getItem('cg_chat_sessions_v1') || '[]').map((s) => s.title));
+        check(storedTitles.length === 2 && storedTitles.some((t) => t.includes('tab A')) && storedTitles.some((t) => t.includes('tab B')), `regression: two tabs keep both conversations (${storedTitles.join(' | ')})`);
+        check((await tabA.locator('.history-item').count()) === 2 && (await tabB.locator('.history-item').count()) === 2, 'regression: both tabs show both conversations in history');
+        const titleA = await tabA.locator('[data-testid="chat-title"]').innerText();
+        const itemA = tabA.locator('.history-item', { hasText: titleA }).first();
+        await itemA.locator('.history-delete').click();
+        await tabA.waitForTimeout(500);
+        await tabB.waitForTimeout(400);
+        const bTitles = await tabB.locator('.history-title').allInnerTexts();
+        check(!bTitles.includes(titleA) && bTitles.length === 1, 'regression: deleting a conversation in one tab propagates to the other tab');
+        await context.close();
+      }
+
+      // (f) Stale consent version asks again
+      {
+        const { context, page } = await openPage(browser, { width: 1280, height: 900 });
+        await context.addInitScript(() => {
+          localStorage.setItem('cg_consent_v1', JSON.stringify({ version: '2025-01-01', choice: 'accept_all', personalization: true, gpc: false, updatedAt: Date.now() }));
+        });
+        await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-testid="consent-banner"]', { timeout: 15000 });
+        await page.waitForSelector('[data-testid="ad-card"]', { timeout: 15000 });
+        await page.waitForTimeout(400);
+        check((await page.locator('[data-testid="ad-card"]').getAttribute('data-ad-type')) === 'house', 'regression: a stale consent version shows the banner again and serves only house ads');
+        await context.close();
+      }
+
+      // (g) Advertise: timezone offset sent, LA default form valid, objective follows language
+      {
+        const tzContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', timezoneId: 'America/Los_Angeles' });
+        const tzPage = await tzContext.newPage();
+        const quoteBodies = [];
+        tzPage.on('request', (req) => {
+          if (req.url().includes('/api/advertise/quote')) quoteBodies.push(JSON.parse(req.postData() || '{}'));
+        });
+        await tzPage.goto(`${BASE}/advertise`, { waitUntil: 'domcontentloaded' });
+        await tzPage.waitForSelector('[data-testid="advertise-form"]');
+        await tzPage.waitForTimeout(800);
+        const expectedOffset = await tzPage.evaluate(() => -new Date().getTimezoneOffset());
+        const quoteText = await tzPage.locator('[data-testid="quote-panel"]').innerText();
+        check(quoteBodies.length > 0 && quoteBodies[quoteBodies.length - 1].tz_offset_minutes === expectedOffset, `regression: quote request carries the browser tz_offset_minutes (${quoteBodies[quoteBodies.length - 1]?.tz_offset_minutes} === ${expectedOffset})`);
+        check(!quoteText.includes('earlier than today'), 'regression: America/Los_Angeles default form is valid against the server date');
+        await tzPage.selectOption('#objective', 'Product trial');
+        await tzPage.click('[data-testid="lang-zh"]');
+        await tzPage.waitForTimeout(400);
+        check((await tzPage.inputValue('#objective')) === '产品试用', 'regression: selected objective translates when switching language');
+        await tzPage.click('[data-testid="lang-en"]');
+        await tzPage.waitForTimeout(400);
+        check((await tzPage.inputValue('#objective')) === 'Product trial', 'regression: objective switches back to English');
+        await tzContext.close();
+      }
+
+      // (h) Admin re-review starts with an empty note and approval clears the old rejection reason
+      {
+        const now = new Date();
+        const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const end = new Date(now.getTime() + 14 * 86400000);
+        const appRes = await fetch(`${BASE}/api/advertise/applications`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            advertiser_name: 'Regression ReReview Co',
+            contact: 'rr@example.com',
+            objective: 'Sign-ups',
+            billing_model: 'cpm',
+            budget: 100,
+            start_date: fmt(now),
+            end_date: fmt(end),
+            title: 'Regression re-review headline',
+            description: 'A valid description used by the regression check.',
+            cta_text: 'Learn more',
+            landing_url: 'https://example.com/regression-rereview',
+            tz_offset_minutes: -now.getTimezoneOffset(),
+          }),
+        });
+        const appBody = await appRes.json();
+        const newId = appBody.application?.id;
+        check(appRes.status === 201 && Boolean(newId), 'phase 11: re-review test application created');
+        const { context, page } = await openPage(browser, { width: 1280, height: 900 });
+        await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-testid="admin-login"]');
+        await page.fill('#admin-token', TOKEN);
+        await page.click('.login-submit');
+        await page.waitForSelector('[data-testid="kpi-impressions"]', { timeout: 15000 });
+        let card = page.locator(`[data-campaign-id="${newId}"]`);
+        await card.scrollIntoViewIfNeeded();
+        await card.locator('[data-testid="review-button"]').click();
+        await page.waitForSelector('[data-testid="review-modal"]');
+        await page.fill('[data-testid="review-note"]', 'Landing page unreachable — please fix');
+        await page.click('[data-testid="reject-button"]');
+        await page.waitForSelector('[data-testid="review-modal"]', { state: 'detached', timeout: 15000 });
+        await page.waitForTimeout(700);
+        card = page.locator(`[data-campaign-id="${newId}"]`);
+        await card.scrollIntoViewIfNeeded();
+        await card.getByRole('button', { name: /Re-review/i }).click();
+        await page.waitForSelector('[data-testid="review-modal"]');
+        check((await page.inputValue('[data-testid="review-note"]')) === '', 'regression: re-review starts with an empty note instead of the old rejection reason');
+        check((await page.locator('.review-history-note').innerText()).includes('Landing page unreachable'), 'regression: previous rejection reason stays visible in the history box');
+        await page.click('[data-testid="approve-button"]');
+        await page.waitForSelector('[data-testid="review-modal"]', { state: 'detached', timeout: 15000 });
+        await page.waitForTimeout(600);
+        const overview = await adminApi('/api/admin/overview');
+        const reviewed = overview.body.campaigns.find((c) => c.id === newId);
+        check(reviewed?.status === 'active' && reviewed?.review_note === '', 'regression: approving a rejected application clears the old rejection reason');
+        await context.close();
+      }
     }
 
     if (pageErrors.length > 0) {

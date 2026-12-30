@@ -23,6 +23,8 @@ import {
 } from '../components/Icons.js';
 import { copyToClipboard, Markdown } from '../components/Markdown.js';
 import { api, ApiError } from '../lib/api.js';
+import { buildChatPayload, retryHistory, truncateChars } from '../lib/chat.js';
+import { mergeChatSessions, sessionIndex, sessionsDiffer } from '../lib/chatSessions.js';
 import { formatShortDate } from '../lib/format.js';
 import { LanguageSwitch, useI18n } from '../lib/i18n.js';
 import { usePrivacy } from '../lib/privacy.js';
@@ -52,10 +54,9 @@ function newId(): string {
     : `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function loadSessions(): ChatSession[] {
+function parseSessions(raw: string | null): ChatSession[] {
+  if (!raw) return [];
   try {
-    const raw = window.localStorage.getItem(SESSIONS_KEY);
-    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed
@@ -84,7 +85,15 @@ function loadSessions(): ChatSession[] {
   }
 }
 
-function saveSessions(sessions: ChatSession[]): void {
+function loadSessions(): ChatSession[] {
+  try {
+    return parseSessions(window.localStorage.getItem(SESSIONS_KEY));
+  } catch {
+    return [];
+  }
+}
+
+function writeSessions(sessions: ChatSession[]): void {
   try {
     window.localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 60)));
   } catch {
@@ -110,7 +119,7 @@ function loadSidebarCollapsed(): boolean {
 
 function makeTitle(text: string, fallback: string): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
-  return cleaned.length > 22 ? `${cleaned.slice(0, 22)}…` : cleaned || fallback;
+  return cleaned ? truncateChars(cleaned, 22) : fallback;
 }
 
 function previewOf(content: string | undefined, emptyLabel: string, codeLabel: string): string {
@@ -120,7 +129,23 @@ function previewOf(content: string | undefined, emptyLabel: string, codeLabel: s
     .replace(/[#*`>_~]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return cleaned.length > 34 ? `${cleaned.slice(0, 34)}…` : cleaned || emptyLabel;
+  return cleaned ? truncateChars(cleaned, 34) : emptyLabel;
+}
+
+function chatErrorMessage(err: unknown, t: (en: string, zh: string) => string): string {
+  if (err instanceof ApiError) {
+    if (err.code === 'NETWORK_ERROR') {
+      return t('Network error. Please check your connection and try again.', '网络异常，请检查网络连接后重试。');
+    }
+    if (err.code === 'RATE_LIMITED') {
+      return t('Too many requests. Please wait a moment and try again.', '请求过于频繁，请稍等片刻再试。');
+    }
+    if (err.code === 'LLM_ERROR') {
+      return t('The model service is unavailable right now. Please try again.', '模型服务暂时不可用，请稍后重试。');
+    }
+    return err.message;
+  }
+  return t('Sending failed. Please try again.', '发送失败，请稍后重试。');
 }
 
 function formatTime(timestamp: number): string {
@@ -177,6 +202,10 @@ export function ChatPage() {
   const confirmTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const syncedKeys = useRef<Set<string>>(new Set());
+  const sessionsRef = useRef(sessions);
+  sessionsRef.current = sessions;
+  const knownSessionsRef = useRef<Record<string, number> | null>(null);
+  if (knownSessionsRef.current === null) knownSessionsRef.current = sessionIndex(sessions);
 
   const currentSession = useMemo(
     () => sessions.find((session) => session.id === currentId) ?? null,
@@ -248,8 +277,37 @@ export function ChatPage() {
   );
 
   useEffect(() => {
-    saveSessions(sessions);
+    // Merge with what other tabs persisted before writing, so two open tabs never overwrite
+    // each other's conversations while deletions still propagate.
+    let raw: string | null;
+    try {
+      raw = window.localStorage.getItem(SESSIONS_KEY);
+    } catch {
+      return;
+    }
+    const stored = parseSessions(raw);
+    const known = raw === null ? {} : knownSessionsRef.current ?? {};
+    const { merged } = mergeChatSessions(sessions, stored, known);
+    const capped = merged.slice(0, 60);
+    knownSessionsRef.current = sessionIndex(capped);
+    const json = JSON.stringify(capped);
+    if (raw !== json) writeSessions(capped);
+    if (sessionsDiffer(sessions, capped)) setSessions(capped);
   }, [sessions]);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== SESSIONS_KEY || event.newValue === null) return;
+      const remote = parseSessions(event.newValue);
+      const current = sessionsRef.current;
+      const { merged } = mergeChatSessions(current, remote, knownSessionsRef.current ?? {});
+      const capped = merged.slice(0, 60);
+      knownSessionsRef.current = sessionIndex(capped);
+      if (sessionsDiffer(current, capped)) setSessions(capped);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   useEffect(() => {
     try {
@@ -388,7 +446,7 @@ export function ChatPage() {
       setLoadingIds((prev) => (prev.includes(sessionId) ? prev : [...prev, sessionId]));
       setError((prev) => (prev && prev.sessionId === sessionId ? null : prev));
       try {
-        const payload = historyMessages.slice(-38).map(({ role, content }) => ({ role, content }));
+        const payload = buildChatPayload(historyMessages);
         const res = await api<{ reply: string; provider: string; model: string }>('/api/chat', {
           method: 'POST',
           body: { messages: payload },
@@ -416,9 +474,7 @@ export function ChatPage() {
         // send the last up to 3 user messages for server-side topic extraction (never stored raw).
         syncTopicsIfOptedIn(sessionId, nextMessages);
       } catch (err) {
-        const message =
-          err instanceof ApiError ? err.message : t('Sending failed. Please try again.', '发送失败，请稍后重试');
-        setError({ sessionId, message });
+        setError({ sessionId, message: chatErrorMessage(err, t) });
       } finally {
         setLoadingIds((prev) => prev.filter((id) => id !== sessionId));
       }
@@ -459,7 +515,7 @@ export function ChatPage() {
 
   const retryLast = useCallback(() => {
     if (!currentSession || currentLoading) return;
-    void requestReply(currentSession.id, currentSession.messages);
+    void requestReply(currentSession.id, retryHistory(currentSession.messages));
   }, [currentLoading, currentSession, requestReply]);
 
   const regenerateLast = useCallback(() => {

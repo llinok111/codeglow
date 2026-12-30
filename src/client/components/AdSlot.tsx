@@ -70,7 +70,6 @@ function sessionRemove(key: string): void {
 
 interface CachedAdEntry {
   payload: ServePayload;
-  lang: string;
   nextEligibleAt: number;
   savedAt: number;
 }
@@ -87,14 +86,12 @@ function loadCachedAd(): CachedAdEntry | null {
       !payload.ad ||
       !payload.impression_token ||
       !payload.click_url ||
-      typeof parsed?.lang !== 'string' ||
       typeof parsed?.nextEligibleAt !== 'number'
     ) {
       return null;
     }
     return {
       payload,
-      lang: parsed.lang,
       nextEligibleAt: parsed.nextEligibleAt,
       savedAt: typeof parsed.savedAt === 'number' ? parsed.savedAt : 0,
     };
@@ -168,8 +165,6 @@ export function AdSlot() {
         candidate &&
         canReuseCachedAd({
           nextEligibleAt: candidate.nextEligibleAt,
-          cachedLang: candidate.lang,
-          lang,
           gpc,
           consentPresent: consent !== null && consent.version === CONSENT_VERSION,
           effectivePersonalization,
@@ -272,7 +267,6 @@ export function AdSlot() {
           if (result.type === 'paid') {
             const entry: CachedAdEntry = {
               payload: result,
-              lang,
               nextEligibleAt: result.next_eligible_at ?? 0,
               savedAt: Date.now(),
             };
@@ -294,7 +288,10 @@ export function AdSlot() {
       cancelled = true;
       clearRetryTimer();
     };
-  }, [dismissed, privacyReady, adRefreshKey, adRefreshReason, gpc, lang, retryNonce]);
+    // `lang` is intentionally not a dependency: creatives are not localized server-side, so a
+    // UI language switch must not re-request an ad (it would consume the frequency cap, or be
+    // answered with a house(min_interval) fallback that replaces the visible paid ad).
+  }, [dismissed, privacyReady, adRefreshKey, adRefreshReason, gpc, retryNonce]);
 
   useEffect(() => {
     if (phase !== 'ready' || !payload?.ad || !payload.impression_token) return;

@@ -15,6 +15,7 @@ import { api, ApiError } from '../lib/api.js';
 import {
   addDaysToDate,
   billingShort,
+  clientTzOffsetMinutes,
   formatMoney,
   formatNumber,
   formatPercent,
@@ -80,17 +81,13 @@ interface FormState {
 }
 
 const MAX_TOPICS = 5;
+const OBJECTIVES_EN = ['Sign-ups', 'Product trial', 'Brand awareness', 'App installs', 'Campaign promotion', 'Other'];
+const OBJECTIVES_ZH = ['获取注册', '产品试用', '品牌曝光', '下载安装', '活动推广', '其他'];
 
 export function AdvertisePage() {
   const { t, lang } = useI18n();
 
-  const objectives = useMemo(
-    () =>
-      lang === 'zh'
-        ? ['获取注册', '产品试用', '品牌曝光', '下载安装', '活动推广', '其他']
-        : ['Sign-ups', 'Product trial', 'Brand awareness', 'App installs', 'Campaign promotion', 'Other'],
-    [lang],
-  );
+  const objectives = useMemo(() => (lang === 'zh' ? OBJECTIVES_ZH : OBJECTIVES_EN), [lang]);
 
   const billingOptions = useMemo(
     () => [
@@ -155,6 +152,18 @@ export function AdvertisePage() {
   }, [t]);
 
   useEffect(() => {
+    // Keep the selected objective in sync with the UI language instead of leaving a stale
+    // label from the other language in form state while the select shows the translated option.
+    setForm((prev) => {
+      const index = OBJECTIVES_EN.indexOf(prev.objective);
+      const zhIndex = index >= 0 ? index : OBJECTIVES_ZH.indexOf(prev.objective);
+      if (zhIndex < 0) return prev;
+      const next = objectives[zhIndex];
+      return next === prev.objective ? prev : { ...prev, objective: next };
+    });
+  }, [objectives]);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setQuoteLoading(true);
@@ -166,6 +175,7 @@ export function AdvertisePage() {
           budget: form.budget.trim() === '' ? undefined : form.budget.trim(),
           start_date: form.start_date,
           end_date: form.end_date,
+          tz_offset_minutes: clientTzOffsetMinutes(),
         },
         signal: controller.signal,
       })
@@ -244,6 +254,7 @@ export function AdvertisePage() {
           ...form,
           budget: form.budget.trim(),
           icon_url: form.icon_url.trim() || undefined,
+          tz_offset_minutes: clientTzOffsetMinutes(),
         },
       });
       setSuccess(res);
@@ -676,7 +687,7 @@ export function AdvertisePage() {
                       type="text"
                       value={form.advertiser_name}
                       onChange={(event) => setField('advertiser_name', event.target.value)}
-                      placeholder={t('Company, team, or product name', '公司、团队或产品名称')}
+                      placeholder={t('Company or product name', '公司、团队或产品名称')}
                       maxLength={40}
                       aria-invalid={Boolean(errors.advertiser_name)}
                     />
@@ -692,7 +703,7 @@ export function AdvertisePage() {
                       type="text"
                       value={form.contact}
                       onChange={(event) => setField('contact', event.target.value)}
-                      placeholder={t('Email or phone for review updates', '邮箱或手机号，用于审核联系')}
+                      placeholder={t('Email or phone', '邮箱或手机号')}
                       maxLength={80}
                       aria-invalid={Boolean(errors.contact)}
                     />
@@ -972,7 +983,7 @@ export function AdvertisePage() {
                     type="text"
                     value={form.title}
                     onChange={(event) => setField('title', event.target.value)}
-                    placeholder={t('One line about your product, e.g. Nimbus Cloud: 40% off new accounts', '一句话说明产品亮点，例如：云杉云新客专享 3 折起')}
+                    placeholder={t('e.g. Nimbus Cloud: 40% off new accounts', '例如：云杉云新客专享 3 折起')}
                     maxLength={40}
                     aria-invalid={Boolean(errors.title)}
                   />
@@ -1028,7 +1039,7 @@ export function AdvertisePage() {
                       type="url"
                       value={form.icon_url}
                       onChange={(event) => setField('icon_url', event.target.value)}
-                      placeholder={t('https://… leave empty to use the advertiser initial', 'https://… 留空则显示广告主首字母')}
+                      placeholder={t('https://… (optional)', 'https://…（可选）')}
                       aria-invalid={Boolean(errors.icon_url)}
                     />
                     {fieldError('icon_url')}

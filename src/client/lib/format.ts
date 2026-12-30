@@ -121,6 +121,13 @@ export function todayLocalDate(): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Browser UTC offset in minutes east of UTC (e.g. UTC-8 → -480), clamped to ±14h. */
+export function clientTzOffsetMinutes(): number {
+  const offset = -new Date().getTimezoneOffset();
+  if (!Number.isFinite(offset)) return 0;
+  return Math.max(-840, Math.min(840, Math.round(offset)));
+}
+
 export function addDaysToDate(dateStr: string, days: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, d + days));

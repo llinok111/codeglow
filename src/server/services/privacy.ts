@@ -62,6 +62,17 @@ export function getConsent(db: Db, sessionId: string): ConsentRow | null {
   return row ?? null;
 }
 
+/**
+ * Returns the consent row only when it matches the current consent version. A consent recorded
+ * under an older version is stale: the visitor must be asked again before paid or personalized
+ * ads may run (the raw row is kept until the next decision overwrites it).
+ */
+export function getCurrentConsent(db: Db, sessionId: string): ConsentRow | null {
+  const row = getConsent(db, sessionId);
+  if (!row || row.consent_version !== CONSENT_VERSION) return null;
+  return row;
+}
+
 export function toConsentView(row: ConsentRow): ConsentView {
   return {
     session_id: row.session_id,
@@ -207,7 +218,7 @@ export function storeAdContext(
   const sessionId = validateSessionId(input.session_id);
   const messages = sanitizeContextMessages(input.messages);
 
-  const consent = getConsent(db, sessionId);
+  const consent = getCurrentConsent(db, sessionId);
   if (gpcSignal || !consent || consent.personalization !== 1 || consent.gpc === 1) {
     throw new ApiError(
       403,
@@ -281,14 +292,14 @@ export function getActiveContext(
 }
 
 export function getActiveTopicsForSession(db: Db, sessionId: string, now: number): string[] {
-  const consent = getConsent(db, sessionId);
+  const consent = getCurrentConsent(db, sessionId);
   if (!consent || consent.personalization !== 1 || consent.gpc === 1) return [];
   const context = getActiveContext(db, sessionId, now);
   return context?.topics ?? [];
 }
 
 export function getPrivacyState(db: Db, sessionId: string, now: number): PrivacyState {
-  const row = getConsent(db, sessionId);
+  const row = getCurrentConsent(db, sessionId);
   const consent = row ? toConsentView(row) : null;
   const activeTopics = getActiveTopicsForSession(db, sessionId, now);
   const context = activeTopics.length > 0 ? getActiveContext(db, sessionId, now) : null;

@@ -21,6 +21,7 @@ export function ConsentBanner() {
   const [customizing, setCustomizing] = useState(false);
   const [personalization, setPersonalization] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const customizePanelRef = useRef<HTMLDivElement | null>(null);
   const visible = consent === null && !gpc && !hidden;
@@ -103,8 +104,12 @@ export function ConsentBanner() {
   const choose = async (choice: 'accept_all' | 'reject_non_essential' | 'custom', value: boolean) => {
     if (saving) return;
     setSaving(true);
+    setSaveError(null);
     try {
-      await saveConsent(choice, value);
+      const saved = await saveConsent(choice, value);
+      if (!saved) {
+        setSaveError(t('Could not save your choice. Please try again.', '保存失败，请稍后重试。'));
+      }
     } finally {
       setSaving(false);
     }
@@ -191,6 +196,12 @@ export function ConsentBanner() {
             >
               {t('Save choices', '保存选择')}
             </button>
+          </div>
+        ) : null}
+
+        {saveError ? (
+          <div className="consent-error" role="alert" data-testid="consent-error">
+            {saveError}
           </div>
         ) : null}
 

@@ -62,8 +62,6 @@ export function minIntervalRetryDelay(input: MinIntervalRetryInput): number | nu
 
 export interface CachedAdReuseInput {
   nextEligibleAt: number;
-  cachedLang: string;
-  lang: string;
   gpc: boolean;
   consentPresent: boolean;
   effectivePersonalization: boolean;
@@ -75,12 +73,13 @@ export interface CachedAdReuseInput {
  * A paid ad delivered in this tab session may be re-rendered while the server's
  * min-interval cooldown is still active, so a reload does not replace it with a
  * house(min_interval) fallback. Never reuse ads without a valid consent state, under GPC,
- * after a language change, or after the cooldown has elapsed.
+ * or after the cooldown has elapsed. UI language does not invalidate the cache: ad creatives
+ * are not localized, and re-requesting on a language switch would burn the session's
+ * frequency cap or downgrade the visible paid ad to a min_interval house fallback.
  */
 export function canReuseCachedAd(input: CachedAdReuseInput): boolean {
   if (input.gpc) return false;
   if (!input.consentPresent) return false;
-  if (input.cachedLang !== input.lang) return false;
   if (input.nextEligibleAt <= input.now) return false;
   if (input.personalized && !input.effectivePersonalization) return false;
   return true;

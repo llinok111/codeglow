@@ -7,7 +7,7 @@ import { BILLING_MODELS, computeQuote, getRateCardPublic } from '../rateCard.js'
 import { submitApplication } from '../services/campaigns.js';
 import { getTopicCatalog } from '../services/topics.js';
 import type { BillingModel } from '../types.js';
-import { formatLocalDate, isValidDateOnly, parseBudgetUsd } from '../utils.js';
+import { formatDateOnlyInOffset, formatLocalDate, isValidDateOnly, parseBudgetUsd, parseTzOffsetMinutes } from '../utils.js';
 
 export interface AdvertiseRouteDeps {
   db: Db;
@@ -57,12 +57,14 @@ export function createAdvertiseRouter(deps: AdvertiseRouteDeps): Router {
       }
     }
 
+    const tzOffset = parseTzOffsetMinutes(body.tz_offset_minutes);
     const quote = computeQuote({
       billingModel,
       budgetMicros,
       startDate,
       endDate,
-      todayDate: formatLocalDate(now()),
+      todayDate:
+        tzOffset !== null ? formatDateOnlyInOffset(now(), tzOffset) : formatLocalDate(now()),
     });
     if (budgetError) {
       quote.errors.budget = budgetError;

@@ -65,7 +65,7 @@ server.stdout.on('data', (d) => serverLog.push(String(d)));
 server.stderr.on('data', (d) => serverLog.push(String(d)));
 
 async function waitForHealth() {
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < 320; i += 1) {
     try {
       const res = await fetch(`${BASE}/api/health`);
       if (res.ok) return;
@@ -455,7 +455,7 @@ async function auditD01(browser) {
 
 async function main() {
   await waitForHealth();
-  const browser = await chromium.launch({ executablePath: findBrowser(), headless: true });
+  const browser = await chromium.launch({ executablePath: findBrowser(), headless: true, args: ['--force_high_performance_gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--use-angle=d3d11', '--enable-zero-copy'] });
   const report = { generatedAt: new Date().toISOString(), base: BASE, banner: [], headings: {}, d01: {} };
 
   const viewports = [

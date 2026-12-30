@@ -324,7 +324,9 @@ export function AdminPage() {
   const openReview = (campaign: CampaignView) => {
     reviewTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setReviewTarget(campaign);
-    setReviewNote(campaign.creative.review_note || campaign.review_note || '');
+    // Start with an empty note; a previous rejection reason stays visible in the modal's
+    // "Previous review note" box and must not silently become the new approval note.
+    setReviewNote('');
     setAutoActivate(true);
     setReviewError('');
     setReviewSubmitting(null);
@@ -625,7 +627,7 @@ export function AdminPage() {
           <>
             <section className="admin-heading">
               <div>
-                <span className="section-kicker">Ad Operations</span>
+                <span className="section-kicker">{t('Ad Operations', '广告运营')}</span>
                 <h1>{t('Delivery overview', '投放总览')}</h1>
                 <p>
                   {t('Monitor order review, delivery status, and billing in real time', '实时监控订单审核、投放状态与计费数据')}

@@ -87,8 +87,6 @@ describe('minIntervalRetryDelay', () => {
 describe('canReuseCachedAd', () => {
   const base = {
     nextEligibleAt: 20_000,
-    cachedLang: 'en',
-    lang: 'en',
     gpc: false,
     consentPresent: true,
     effectivePersonalization: true,
@@ -96,15 +94,14 @@ describe('canReuseCachedAd', () => {
     now: 5_000,
   };
 
-  it('reuses a paid ad within its cooldown window when consent and language still match', () => {
+  it('reuses a paid ad within its cooldown window when consent still matches', () => {
     expect(canReuseCachedAd(base)).toBe(true);
     expect(canReuseCachedAd({ ...base, personalized: false, effectivePersonalization: false })).toBe(true);
   });
 
-  it('rejects the cache after the cooldown elapses or when language changes', () => {
+  it('rejects the cache after the cooldown elapses', () => {
     expect(canReuseCachedAd({ ...base, now: 20_000 })).toBe(false);
     expect(canReuseCachedAd({ ...base, now: 25_000 })).toBe(false);
-    expect(canReuseCachedAd({ ...base, lang: 'zh' })).toBe(false);
   });
 
   it('never reuses ads under GPC, without consent, or after personalization was withdrawn', () => {

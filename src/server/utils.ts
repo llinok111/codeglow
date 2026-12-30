@@ -132,6 +132,42 @@ export function localEndOfDay(dateStr: string): number {
   return new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
 }
 
+export const MAX_TZ_OFFSET_MINUTES = 14 * 60;
+
+/**
+ * Parses a client timezone offset in minutes east of UTC (the value of
+ * `-new Date().getTimezoneOffset()` in the browser). Returns null when missing or invalid.
+ */
+export function parseTzOffsetMinutes(value: unknown): number | null {
+  let parsed: number;
+  if (typeof value === 'number') {
+    parsed = value;
+  } else if (typeof value === 'string' && /^-?\d{1,4}$/.test(value.trim())) {
+    parsed = Number(value.trim());
+  } else {
+    return null;
+  }
+  if (!Number.isInteger(parsed) || parsed < -MAX_TZ_OFFSET_MINUTES || parsed > MAX_TZ_OFFSET_MINUTES) {
+    return null;
+  }
+  return parsed;
+}
+
+/** Formats a timestamp as YYYY-MM-DD in a fixed UTC offset (minutes east of UTC). */
+export function formatDateOnlyInOffset(ms: number, offsetMinutes: number): string {
+  return formatUtcDateOnly(ms + offsetMinutes * 60_000);
+}
+
+/** 00:00:00.000 of the given calendar day in a fixed UTC offset, as epoch ms. */
+export function startOfDayInOffset(dateStr: string, offsetMinutes: number): number {
+  return dateOnlyToUtcMs(dateStr) - offsetMinutes * 60_000;
+}
+
+/** 23:59:59.999 of the given calendar day in a fixed UTC offset, as epoch ms. */
+export function endOfDayInOffset(dateStr: string, offsetMinutes: number): number {
+  return dateOnlyToUtcMs(dateStr) + DAY_MS - offsetMinutes * 60_000 - 1;
+}
+
 export function toIso(ms: number): string {
   return new Date(ms).toISOString();
 }

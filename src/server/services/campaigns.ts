@@ -5,6 +5,8 @@ import { BILLING_MODELS, computeQuote, type QuoteResult } from '../rateCard.js';
 import type { BillingModel, CampaignRow, CampaignStatus } from '../types.js';
 import {
   cleanText,
+  endOfDayInOffset,
+  formatDateOnlyInOffset,
   formatLocalDate,
   isValidDateOnly,
   isValidHttpUrl,
@@ -12,6 +14,8 @@ import {
   localStartOfDay,
   makeId,
   parseBudgetUsd,
+  parseTzOffsetMinutes,
+  startOfDayInOffset,
 } from '../utils.js';
 import { getCampaignView, type CampaignView } from './reporting.js';
 import { normalizeCampaignTopics } from './topics.js';
@@ -61,12 +65,22 @@ export function submitApplication(db: Db, body: unknown, now: number): Applicati
     errors.billing_model = 'Select a billing model (CPM / CPC / Flat)';
   }
 
+  const budgetRaw = input.budget;
+  const budgetMissing =
+    budgetRaw === undefined ||
+    budgetRaw === null ||
+    (typeof budgetRaw === 'string' && budgetRaw.trim() === '');
   let budgetMicros: number | null = null;
-  const budgetParsed = parseBudgetUsd(input.budget);
-  if (!budgetParsed.ok) {
-    errors.budget = budgetParsed.message;
+  if (budgetMissing) {
+    // Flat contracts can omit the budget in the quote; the prorated quote becomes the budget.
+    if (billingModel !== 'flat') errors.budget = 'Enter a budget amount';
   } else {
-    budgetMicros = budgetParsed.micros;
+    const budgetParsed = parseBudgetUsd(budgetRaw);
+    if (!budgetParsed.ok) {
+      errors.budget = budgetParsed.message;
+    } else {
+      budgetMicros = budgetParsed.micros;
+    }
   }
 
   const startDate = rawString(input, 'start_date').trim();
@@ -114,6 +128,12 @@ export function submitApplication(db: Db, body: unknown, now: number): Applicati
   }
   const topics = topicsResult.ok ? topicsResult.topics : [];
 
+  // The advertiser's calendar days are validated and converted to flight timestamps in their
+  // own UTC offset when the browser sends one, so "today" means today for the advertiser even
+  // when the server runs in UTC. Without an offset the server's local timezone is used.
+  const tzOffset = parseTzOffsetMinutes(input.tz_offset_minutes);
+  const todayDate = tzOffset !== null ? formatDateOnlyInOffset(now, tzOffset) : formatLocalDate(now);
+
   let quote: QuoteResult | null = null;
   if (billingModel) {
     quote = computeQuote({
@@ -121,7 +141,7 @@ export function submitApplication(db: Db, body: unknown, now: number): Applicati
       budgetMicros,
       startDate,
       endDate,
-      todayDate: formatLocalDate(now),
+      todayDate,
     });
     for (const [field, message] of Object.entries(quote.errors)) {
       if (!errors[field]) errors[field] = message;
@@ -132,6 +152,9 @@ export function submitApplication(db: Db, body: unknown, now: number): Applicati
     throw new ApiError(400, 'VALIDATION_ERROR', 'Please check the form fields', errors);
   }
 
+  const effectiveBudgetMicros = budgetMicros ?? quote.quote_micros;
+  const startAt = tzOffset !== null ? startOfDayInOffset(startDate, tzOffset) : localStartOfDay(startDate);
+  const endAt = tzOffset !== null ? endOfDayInOffset(endDate, tzOffset) : localEndOfDay(endDate);
   const advertiserId = makeId('adv');
   const campaignId = makeId('cmp');
   const creativeId = makeId('cr');
@@ -148,9 +171,9 @@ export function submitApplication(db: Db, body: unknown, now: number): Applicati
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 'pending_review', '', ?, ?)
     `).run(
       campaignId, advertiserId, campaignName, objective, PUBLIC_PLACEMENT,
-      JSON.stringify(['desktop', 'mobile']), JSON.stringify(topics), billingModel, budgetMicros!,
-      quote!.unit_price_micros, DEFAULT_CAMPAIGN_WEIGHT,
-      localStartOfDay(startDate), localEndOfDay(endDate), startDate, endDate, now, now,
+      JSON.stringify(['desktop', 'mobile']), JSON.stringify(topics), billingModel, effectiveBudgetMicros,
+      quote.unit_price_micros, DEFAULT_CAMPAIGN_WEIGHT,
+      startAt, endAt, startDate, endDate, now, now,
     );
     db.prepare(`
       INSERT INTO creatives (

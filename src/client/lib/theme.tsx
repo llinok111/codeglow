@@ -52,6 +52,8 @@ export function applyTheme(pref: ThemePref, animate: boolean): ResolvedTheme {
   root.dataset.theme = resolved;
   root.dataset.themePref = pref;
   root.style.colorScheme = resolved;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = resolved === 'dark' ? '#0B0F17' : '#F6F7F9';
   if (animate && changed && !prefersReducedMotion()) {
     root.classList.add('theme-transition');
     if (transitionTimer !== null) window.clearTimeout(transitionTimer);
@@ -91,6 +93,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       // ignore storage errors
     }
     setResolved(applyTheme(next, true));
+  }, []);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== THEME_KEY) return;
+      const next = loadThemePref();
+      setPrefState(next);
+      setResolved(applyTheme(next, false));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   useEffect(() => {

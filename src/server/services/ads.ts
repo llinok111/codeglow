@@ -12,7 +12,7 @@ import type {
   HouseAdRow,
 } from '../types.js';
 import { isValidHttpUrl, makeToken, parseJsonArray } from '../utils.js';
-import { getActiveTopicsForSession, getConsent } from './privacy.js';
+import { getActiveTopicsForSession, getCurrentConsent } from './privacy.js';
 import { topicLabels } from './topics.js';
 
 export const SUPPORTED_PLACEMENTS = ['chat_top_banner'] as const;
@@ -232,9 +232,10 @@ export function serveAd(
       AND spent_micros >= budget_micros
   `).run(now);
 
-  // Before the visitor makes a privacy choice (no consent record, no GPC), only house ads may run.
-  // Global Privacy Control is treated as a binding opt-out: non-personalized ads only, no topic use.
-  const consent = getConsent(db, input.sessionId);
+  // Before the visitor makes a privacy choice (no current-version consent record, no GPC), only
+  // house ads may run. Global Privacy Control is treated as a binding opt-out: non-personalized
+  // ads only, no topic use.
+  const consent = getCurrentConsent(db, input.sessionId);
   const gpcSignal = input.gpcSignal === true;
   if (!consent && !gpcSignal) {
     return serveFallback(db, config, input, now, random, 'consent_required');

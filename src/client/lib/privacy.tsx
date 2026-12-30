@@ -74,23 +74,37 @@ export function globalPrivacyControl(): boolean {
   }
 }
 
+let memoryAdSessionId: string | null = null;
+
+function makeAdSessionId(): string {
+  return typeof crypto.randomUUID === 'function'
+    ? `ad-${crypto.randomUUID()}`
+    : `ad-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 export function getAdSessionId(): string {
+  let stored: string | null = null;
+  let storageReadable = true;
   try {
-    const existing = window.sessionStorage.getItem(AD_SESSION_KEY);
-    if (existing && /^[A-Za-z0-9._:-]{1,128}$/.test(existing)) return existing;
+    stored = window.sessionStorage.getItem(AD_SESSION_KEY);
   } catch {
-    // fall through to generate
+    storageReadable = false;
   }
-  const generated =
-    typeof crypto.randomUUID === 'function'
-      ? `ad-${crypto.randomUUID()}`
-      : `ad-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-  try {
-    window.sessionStorage.setItem(AD_SESSION_KEY, generated);
-  } catch {
-    // sessionStorage may be unavailable in hardened browsers
+  if (stored && /^[A-Za-z0-9._:-]{1,128}$/.test(stored)) {
+    memoryAdSessionId = stored;
+    return stored;
   }
-  return generated;
+  // Keep one stable id per tab even when sessionStorage is blocked or read-only; otherwise
+  // consent, ad serves, topic uploads, and data deletion would each use a different session.
+  if (!memoryAdSessionId) memoryAdSessionId = makeAdSessionId();
+  if (storageReadable) {
+    try {
+      window.sessionStorage.setItem(AD_SESSION_KEY, memoryAdSessionId);
+    } catch {
+      // sessionStorage may be unavailable in hardened browsers
+    }
+  }
+  return memoryAdSessionId;
 }
 
 function loadLocalConsent(): LocalConsent | null {
@@ -100,11 +114,12 @@ function loadLocalConsent(): LocalConsent | null {
     const parsed = JSON.parse(raw) as Partial<LocalConsent>;
     if (
       parsed &&
+      parsed.version === CONSENT_VERSION &&
       typeof parsed.personalization === 'boolean' &&
       (parsed.choice === 'accept_all' || parsed.choice === 'reject_non_essential' || parsed.choice === 'custom')
     ) {
       return {
-        version: typeof parsed.version === 'string' ? parsed.version : CONSENT_VERSION,
+        version: parsed.version,
         choice: parsed.choice,
         personalization: parsed.personalization,
         gpc: parsed.gpc === true,
@@ -277,12 +292,71 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
     setRefresh((value) => ({ key: value.key + 1, reason }));
   }, []);
 
+  // Keep open tabs consistent: when another tab saves or deletes the consent choice, mirror it
+  // onto this tab's server session and refresh the ad slot.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== CONSENT_KEY) return;
+      const next = loadLocalConsent();
+      const current = consentRef.current;
+      if (!next) {
+        if (!current) return;
+        consentRef.current = null;
+        setConsent(null);
+        knownTopicsRef.current = [];
+        clearCachedAdPayload();
+        bumpAdRefresh('consent');
+        return;
+      }
+      if (
+        current &&
+        current.version === next.version &&
+        current.choice === next.choice &&
+        current.personalization === next.personalization &&
+        current.gpc === next.gpc
+      ) {
+        return;
+      }
+      const sessionId = getAdSessionId();
+      const currentGpc = globalPrivacyControl() || next.gpc;
+      void (async () => {
+        try {
+          const res = await postConsent(
+            sessionId,
+            currentGpc ? false : next.personalization,
+            next.choice,
+            currentGpc,
+          );
+          const synced: LocalConsent = {
+            version: res.consent.consent_version,
+            choice: res.consent.choice,
+            personalization: res.consent.personalization,
+            gpc: res.consent.gpc,
+            updatedAt: Date.parse(res.consent.updated_at) || Date.now(),
+          };
+          consentRef.current = synced;
+          setConsent(synced);
+          persistLocalConsent(synced);
+        } catch {
+          consentRef.current = next;
+          setConsent(next);
+        }
+        knownTopicsRef.current = [];
+        clearCachedAdPayload();
+        bumpAdRefresh('consent');
+      })();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [bumpAdRefresh]);
+
   const saveConsent = useCallback(
     async (choice: ConsentChoice, personalization: boolean): Promise<boolean> => {
       const currentGpc = globalPrivacyControl();
       setGpc(currentGpc);
       const effective = currentGpc ? false : personalization;
-      const wasPersonalized = consentRef.current?.personalization === true;
+      const previous = consentRef.current;
+      const wasPersonalized = previous?.personalization === true;
       const optimistic: LocalConsent = {
         version: CONSENT_VERSION,
         choice,
@@ -314,6 +388,11 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
           bumpAdRefresh('consent');
           return true;
         } catch {
+          // The server never stored the choice: roll the optimistic state back so the banner
+          // stays visible, settings stay truthful, and a retry starts from the real state.
+          consentRef.current = previous;
+          setConsent(previous);
+          persistLocalConsent(previous);
           return false;
         }
       })();

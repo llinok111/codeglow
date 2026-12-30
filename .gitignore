@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+.vite/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+renders/
+data-*/
+backups/

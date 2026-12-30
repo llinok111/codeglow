@@ -1,0 +1,2223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeGlow — AI coding assistant with clearly labeled ads above the composer · Beta</title>
+    <meta
+      name="description"
+      content="CodeGlow is an open-source (MIT) Beta AI coding assistant for developers with one clearly labeled ad slot above the chat composer: 100% share of voice, non-personalized by default, consent-gated personalization, no raw prompts stored. Try it locally or advertise on CodeGlow."
+    />
+    <meta name="theme-color" content="#101828" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CodeGlow — AI coding assistant with clearly labeled ads above the composer" />
+    <meta
+      property="og:description"
+      content="Public Beta. Try CodeGlow locally in 3 commands, or book the single composer-top ad slot (CPM $4.00 / CPC $0.40 / Flat $399 per 30 days)."
+    />
+    <meta property="og:url" content="https://llinok111.github.io/codeglow/" />
+    <meta property="og:image" content="https://llinok111.github.io/codeglow/assets/chat-workspace.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23101828'/%3E%3Cpath d='M24 20 12 32l12 12M40 20l12 12-12 12M36 16l-8 32' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <style>
+      /* ============================================================
+         CodeGlow landing page — design tokens mirror src/client/styles.css
+         Light + dark via prefers-color-scheme. No external assets.
+         ============================================================ */
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-2: #f1f3f7;
+        --surface-3: #e8ecf2;
+        --border: #e3e7ee;
+        --border-strong: #cdd4df;
+        --text: #0f172a;
+        --text-2: #334155;
+        --text-muted: #5b6577;
+        --accent: #4f46e5;
+        --accent-hover: #4338ca;
+        --accent-text: #3730a3;
+        --accent-soft: #eef2ff;
+        --accent-border: #c7d2fe;
+        --accent-solid: #4f46e5;
+        --accent-solid-hover: #4338ca;
+        --focus: #4f46e5;
+        --ad-bg: #fff9ee;
+        --ad-border: #e9d2a4;
+        --ad-accent: #b45309;
+        --ad-text: #3b2408;
+        --ad-muted: #6b4a1c;
+        --ad-badge-bg: #92400e;
+        --ad-badge-text: #ffffff;
+        --ad-cta-bg: #b45309;
+        --ad-cta-hover: #92400e;
+        --ad-cta-text: #ffffff;
+        --success: #047857;
+        --success-soft: #ecfdf5;
+        --success-border: #a7f3d0;
+        --header-bg: rgba(255, 255, 255, 0.88);
+        --code-bg: #0b1220;
+        --code-border: #1e293b;
+        --code-text: #e2e8f0;
+        --code-muted: #94a3b8;
+        --code-accent: #a5b4fc;
+        --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+        --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.16);
+        --radius-sm: 8px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-xl: 18px;
+        --radius-full: 999px;
+        --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas,
+          "Liberation Mono", monospace;
+        --wrap: 1120px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0f17;
+          --surface: #111827;
+          --surface-2: #1a2232;
+          --surface-3: #232d40;
+          --border: #263043;
+          --border-strong: #36435c;
+          --text: #e8ecf4;
+          --text-2: #c3ccda;
+          --text-muted: #94a1b5;
+          --accent: #818cf8;
+          --accent-hover: #6366f1;
+          --accent-text: #a5b4fc;
+          --accent-soft: rgba(99, 102, 241, 0.16);
+          --accent-border: rgba(129, 140, 248, 0.38);
+          --accent-solid: #4f46e5;
+          --accent-solid-hover: #4338ca;
+          --focus: #a5b4fc;
+          --ad-bg: #1c1710;
+          --ad-border: #4a3a1f;
+          --ad-accent: #f59e0b;
+          --ad-text: #f7ecd8;
+          --ad-muted: #c7b085;
+          --ad-badge-bg: #f59e0b;
+          --ad-badge-text: #1f1300;
+          --ad-cta-bg: #f59e0b;
+          --ad-cta-hover: #fbbf24;
+          --ad-cta-text: #1f1300;
+          --success: #34d399;
+          --success-soft: rgba(52, 211, 153, 0.12);
+          --success-border: rgba(52, 211, 153, 0.32);
+          --header-bg: rgba(11, 15, 23, 0.86);
+          --code-bg: #070b14;
+          --code-border: #1e293b;
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+          --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 84px;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      a {
+        color: var(--accent);
+        text-underline-offset: 3px;
+      }
+
+      a:hover {
+        color: var(--accent-hover);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      ::selection {
+        background: rgba(79, 70, 229, 0.18);
+      }
+
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -60px;
+        z-index: 200;
+        padding: 10px 16px;
+        border-radius: var(--radius-md);
+        background: var(--accent-solid);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+        transition: top 120ms ease;
+      }
+
+      .skip-link:focus {
+        top: 12px;
+        color: #fff;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: var(--wrap);
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* ---------- Header ---------- */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--header-bg);
+        backdrop-filter: saturate(160%) blur(12px);
+        -webkit-backdrop-filter: saturate(160%) blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 64px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 750;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+        flex: 0 0 auto;
+      }
+
+      .brand:hover {
+        color: var(--text);
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        display: block;
+        flex: 0 0 auto;
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 8px;
+      }
+
+      .site-nav a {
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--text-2);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 550;
+      }
+
+      .site-nav a:hover {
+        color: var(--text);
+        background: var(--surface-2);
+      }
+
+      .header-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 10px 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease;
+      }
+
+      .btn svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+      }
+
+      .btn-primary {
+        background: var(--accent-solid);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-solid-hover);
+        color: #ffffff;
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .btn-ad {
+        background: var(--ad-cta-bg);
+        color: var(--ad-cta-text);
+      }
+
+      .btn-ad:hover {
+        background: var(--ad-cta-hover);
+        color: var(--ad-cta-text);
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--text-2);
+      }
+
+      .btn-ghost:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .btn-sm {
+        min-height: 36px;
+        padding: 8px 12px;
+        font-size: 13.5px;
+      }
+
+      /* ---------- Shared section bits ---------- */
+      .section {
+        padding: 76px 0;
+      }
+
+      .section-alt {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-head {
+        max-width: 720px;
+        margin-bottom: 36px;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        margin: 0 0 10px;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .eyebrow-ad {
+        color: var(--ad-accent);
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: clamp(26px, 3.4vw, 36px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      h3 {
+        margin: 0 0 6px;
+        font-size: 17px;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .lead {
+        margin: 0;
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text-2);
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        font-size: 12.5px;
+        font-weight: 650;
+        line-height: 1.4;
+        background: var(--accent-soft);
+        color: var(--accent-text);
+        border: 1px solid var(--accent-border);
+      }
+
+      .pill-ad {
+        background: var(--ad-bg);
+        color: var(--ad-accent);
+        border-color: var(--ad-border);
+      }
+
+      .pill-success {
+        background: var(--success-soft);
+        color: var(--success);
+        border-color: var(--success-border);
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        padding: 64px 0 56px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+        gap: 48px;
+        align-items: center;
+      }
+
+      .beta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px 5px 10px;
+        border-radius: var(--radius-full);
+        background: var(--ad-bg);
+        border: 1px solid var(--ad-border);
+        color: var(--ad-accent);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        margin-bottom: 20px;
+      }
+
+      .beta-pill .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ad-accent);
+        flex: 0 0 auto;
+      }
+
+      .beta-pill span.sep {
+        opacity: 0.7;
+      }
+
+      h1 {
+        margin: 0 0 18px;
+        font-size: clamp(32px, 4.8vw, 50px);
+        line-height: 1.08;
+        letter-spacing: -0.032em;
+        font-weight: 820;
+        color: var(--text);
+      }
+
+      h1 .accent {
+        color: var(--accent);
+      }
+
+      .hero-lead {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.6;
+        color: var(--text-2);
+        max-width: 560px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 13.5px;
+        color: var(--text-muted);
+      }
+
+      .hero-meta li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .hero-meta svg {
+        width: 15px;
+        height: 15px;
+        color: var(--success);
+        flex: 0 0 auto;
+      }
+
+      /* Browser-style frame around product shots */
+      .shot-frame {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 8px;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .browser-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px 10px;
+      }
+
+      .browser-dots {
+        display: inline-flex;
+        gap: 5px;
+        flex: 0 0 auto;
+      }
+
+      .browser-dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--border-strong);
+        display: block;
+      }
+
+      .browser-url {
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--text-muted);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-full);
+        padding: 3px 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .shot-frame img {
+        width: 100%;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+      }
+
+      /* ---------- Stats strip ---------- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 44px;
+      }
+
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        line-height: 1.25;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.45;
+      }
+
+      /* ---------- Screenshot gallery ---------- */
+      .shots {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        align-items: start;
+      }
+
+      .shots figure {
+        margin: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .shots img {
+        width: 100%;
+        aspect-ratio: 1280 / 900;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+      }
+
+      .shots figcaption {
+        padding: 12px 8px 6px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+
+      .shots figcaption strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+
+      /* ---------- Features ---------- */
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .feature {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .feature-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent-text);
+        margin-bottom: 14px;
+      }
+
+      .feature-icon.icon-ad {
+        background: var(--ad-bg);
+        border-color: var(--ad-border);
+        color: var(--ad-accent);
+      }
+
+      .feature-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .feature p {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+
+      /* ---------- Try locally ---------- */
+      .try-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .code-card {
+        background: var(--code-bg);
+        border: 1px solid var(--code-border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+      }
+
+      .code-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--code-border);
+        color: var(--code-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .code-head .browser-dots i {
+        background: #334155;
+      }
+
+      .code-card pre {
+        margin: 0;
+        padding: 20px 18px 22px;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.9;
+        color: var(--code-text);
+      }
+
+      .code-card pre code {
+        background: none;
+        border: 0;
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      .code-card .prompt {
+        color: var(--code-muted);
+        user-select: none;
+      }
+
+      .code-card .comment {
+        color: var(--code-muted);
+      }
+
+      .code-card .cmd-accent {
+        color: var(--code-accent);
+      }
+
+      .side-stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .callout {
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .callout-ad {
+        background: var(--ad-bg);
+        border-color: var(--ad-border);
+      }
+
+      .callout h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .callout-ad h3 {
+        color: var(--ad-text);
+      }
+
+      .callout p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+
+      .callout-ad p {
+        color: var(--ad-muted);
+      }
+
+      .callout-ad code {
+        background: var(--surface);
+        border-color: var(--ad-border);
+        color: var(--ad-text);
+        font-weight: 650;
+      }
+
+      .demo-steps {
+        list-style: none;
+        margin: 32px 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        counter-reset: step;
+      }
+
+      .demo-steps li {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px 16px 16px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .demo-steps .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent-text);
+        font-size: 12.5px;
+        font-weight: 750;
+        margin-bottom: 10px;
+      }
+
+      .demo-steps strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+
+      .demo-steps span.step-text {
+        display: block;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+
+      .admin-figure {
+        margin: 32px 0 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .crop {
+        position: relative;
+        overflow: hidden;
+        max-height: 560px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+      }
+
+      .crop img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .crop::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 96px;
+        background: linear-gradient(to bottom, transparent, var(--surface));
+        pointer-events: none;
+      }
+
+      .crop-link {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 12.5px;
+        font-weight: 650;
+        text-decoration: none;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .crop-link:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .admin-figure figcaption {
+        padding: 12px 8px 6px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+
+      .admin-figure figcaption strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+
+      /* ---------- Advertise panel ---------- */
+      .ad-panel {
+        background: var(--surface);
+        border: 1px solid var(--ad-border);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+      }
+
+      .ad-panel-head {
+        padding: 36px 36px 30px;
+        background: linear-gradient(180deg, var(--ad-bg), var(--surface));
+        border-bottom: 1px solid var(--border);
+      }
+
+      .ad-panel-head h2 {
+        margin-bottom: 12px;
+      }
+
+      .ad-panel-head .lead {
+        max-width: 760px;
+      }
+
+      .placement-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .placement-chips li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        border: 1px solid var(--ad-border);
+        color: var(--ad-text);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .placement-chips svg {
+        width: 14px;
+        height: 14px;
+        color: var(--ad-accent);
+        flex: 0 0 auto;
+      }
+
+      .ad-panel-body {
+        padding: 32px 36px 38px;
+      }
+
+      .rate-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .rate-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .rate-card.rate-featured {
+        border-color: var(--ad-border);
+        background: var(--ad-bg);
+      }
+
+      .rate-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .rate-name {
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .rate-featured .rate-name {
+        color: var(--ad-accent);
+      }
+
+      .rate-price {
+        font-size: 32px;
+        font-weight: 820;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        color: var(--text);
+      }
+
+      .rate-unit {
+        margin-top: 4px;
+        font-size: 13.5px;
+        color: var(--text-2);
+      }
+
+      .rate-meta {
+        margin: 14px 0 0;
+        padding: 12px 0 0;
+        border-top: 1px solid var(--border);
+        list-style: none;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--text-muted);
+      }
+
+      .rate-meta li + li {
+        margin-top: 4px;
+      }
+
+      .rate-meta strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+
+      .advertise-two-col {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 32px;
+        margin-top: 34px;
+        align-items: start;
+      }
+
+      .apply-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 14px;
+      }
+
+      .apply-list li {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+
+      .apply-list .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--ad-bg);
+        border: 1px solid var(--ad-border);
+        color: var(--ad-accent);
+        font-size: 12.5px;
+        font-weight: 750;
+      }
+
+      .apply-list strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 2px;
+      }
+
+      .apply-list p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+
+      .apply-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .beta-note {
+        margin: 20px 0 0;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+
+      .beta-note strong {
+        color: var(--text);
+      }
+
+      .ad-figure {
+        margin: 0;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 10px;
+      }
+
+      .ad-figure figcaption {
+        padding: 10px 8px 4px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+
+      /* ---------- Compliance ---------- */
+      .compliance-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .compliance-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+      }
+
+      .section-alt .compliance-item {
+        background: var(--bg);
+      }
+
+      .compliance-item h3 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 8px;
+        font-size: 15.5px;
+      }
+
+      .compliance-item h3 svg {
+        width: 18px;
+        height: 18px;
+        color: var(--success);
+        flex: 0 0 auto;
+      }
+
+      .compliance-item p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.62;
+        color: var(--text-2);
+      }
+
+      .compliance-foot {
+        margin: 26px 0 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 18px;
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+
+      .compliance-foot strong {
+        color: var(--text);
+      }
+
+      /* ---------- Roadmap ---------- */
+      .roadmap {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .roadmap li {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+      }
+
+      .roadmap .pill {
+        flex: 0 0 auto;
+        margin-top: 1px;
+      }
+
+      .roadmap strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 2px;
+      }
+
+      .roadmap span.roadmap-desc {
+        display: block;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--text-muted);
+      }
+
+      .roadmap-cta {
+        margin: 26px 0 0;
+        font-size: 14.5px;
+        color: var(--text-2);
+      }
+
+      /* ---------- Footer ---------- */
+      .site-footer {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 44px 0 36px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 0.8fr));
+        gap: 32px;
+      }
+
+      .footer-brand p {
+        margin: 12px 0 0;
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--text-muted);
+        max-width: 320px;
+      }
+
+      .footer-col h3 {
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+      }
+
+      .footer-col ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      .footer-col a {
+        color: var(--text-2);
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      .footer-col a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 20px;
+        margin-top: 36px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 980px) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 34px;
+        }
+
+        .hero {
+          padding-top: 44px;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .features,
+        .compliance-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .try-grid,
+        .advertise-two-col {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .demo-steps {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .footer-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 860px) {
+        .site-nav {
+          display: none;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .section {
+          padding: 56px 0;
+        }
+
+        .wrap {
+          padding: 0 18px;
+        }
+
+        .shots,
+        .features,
+        .compliance-grid,
+        .roadmap,
+        .rate-grid,
+        .demo-steps {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ad-panel-head {
+          padding: 26px 20px 22px;
+        }
+
+        .ad-panel-body {
+          padding: 24px 20px 28px;
+        }
+
+        .stats {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .crop {
+          max-height: 420px;
+        }
+
+        .header-actions .btn-ghost {
+          display: none;
+        }
+
+        .footer-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+
+        h1 {
+          font-size: clamp(30px, 8.4vw, 40px);
+        }
+      }
+
+      @media (max-width: 420px) {
+        .header-actions .btn {
+          padding-left: 11px;
+          padding-right: 11px;
+        }
+
+        .brand span.brand-text {
+          font-size: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="CodeGlow home">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="cg-logo" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#6366f1" />
+                <stop offset="1" stop-color="#14b8a6" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="#101828" />
+            <path
+              d="M24 20 12 32l12 12M40 20l12 12-12 12M36 16l-8 32"
+              stroke="url(#cg-logo)"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          <span class="brand-text">CodeGlow</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#screenshots">Screenshots</a>
+          <a href="#features">Features</a>
+          <a href="#try">Try it</a>
+          <a href="#advertise">Advertise</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#roadmap">Roadmap</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn-ghost btn-sm" href="https://github.com/llinok111/codeglow" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <path
+                d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 2.89-.39c.98 0 1.97.13 2.89.39 2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.73.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+              />
+            </svg>
+            GitHub
+          </a>
+          <a class="btn btn-ad btn-sm" href="#advertise">Advertise</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= Hero ================= -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="wrap">
+          <div class="hero-grid">
+            <div>
+              <p class="beta-pill">
+                <span class="dot" aria-hidden="true"></span>
+                Beta
+                <span class="sep" aria-hidden="true">·</span>
+                early preview — APIs and data may change
+              </p>
+              <h1 id="hero-title">
+                CodeGlow — AI coding assistant with <span class="accent">clearly labeled ads</span> above the
+                composer
+              </h1>
+              <p class="hero-lead">
+                Pair-program with an English-first AI coding workspace. At most one clearly marked
+                <strong>“Ad”</strong> card sits above the composer — never mixed into AI answers,
+                non-personalized by default, and personalized only after you opt in.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="#try">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m5 12 5 5L20 7" />
+                  </svg>
+                  Try it locally in 3 commands
+                </a>
+                <a class="btn btn-ad" href="#advertise">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m3 11 18-5v12L3 14v-3Z" />
+                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                  </svg>
+                  Advertise on CodeGlow
+                </a>
+                <a class="btn btn-secondary" href="https://github.com/llinok111/codeglow" rel="noopener">
+                  View source on GitHub
+                </a>
+              </div>
+              <ul class="hero-meta" aria-label="Project facts">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  MIT licensed
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  Node.js 24 · self-hosted
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  No external ad networks
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  No raw prompts stored for ads
+                </li>
+              </ul>
+            </div>
+
+            <div class="shot-frame">
+              <div class="browser-bar" aria-hidden="true">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url">127.0.0.1:8787 — CodeGlow chat workspace</span>
+              </div>
+              <img
+                src="assets/chat-workspace.png"
+                width="1280"
+                height="900"
+                alt="CodeGlow chat workspace: a conversation area above a single amber Ad card for Nimbus Cloud, a 'Why this ad?' link, and the message composer below."
+              />
+            </div>
+          </div>
+
+          <div class="stats" role="list" aria-label="CodeGlow at a glance">
+            <div class="stat" role="listitem">
+              <strong>1 ad slot</strong>
+              <span>Above the chat composer — 100% share of voice, always labeled “Ad”.</span>
+            </div>
+            <div class="stat" role="listitem">
+              <strong>$4 CPM · $0.40 CPC · $399 flat</strong>
+              <span>Direct-sold USD rate card with a live quote calculator in /advertise.</span>
+            </div>
+            <div class="stat" role="listitem">
+              <strong>Opt-in only</strong>
+              <span>No paid ads before consent; GPC always forces non-personalized ads.</span>
+            </div>
+            <div class="stat" role="listitem">
+              <strong>0 raw prompts stored</strong>
+              <span>Only allowlisted topic tags with a 24-hour TTL — never message text.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Screenshots ================= -->
+      <section class="section section-alt" id="screenshots" aria-labelledby="screenshots-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Product tour</p>
+            <h2 id="screenshots-title">A clean coding workspace with honest advertising</h2>
+            <p class="lead">
+              Every ad is a single, clearly labeled card between the conversation and the composer. Users can
+              inspect why an ad was shown, close it for the session, or change their privacy choices at any
+              time.
+            </p>
+          </div>
+
+          <div class="shots">
+            <figure>
+              <img
+                src="assets/consent-banner.png"
+                width="1280"
+                height="900"
+                loading="lazy"
+                alt="First-visit consent banner with three equal-weight buttons: Accept all, Reject non-essential, and Customize. Only a CodeGlow house ad is shown before a choice is made."
+              />
+              <figcaption>
+                <strong>Consent before ads.</strong> Until you choose, no paid ad is served — only a house ad or
+                nothing. Accept all, Reject non-essential, and Customize have equal weight.
+              </figcaption>
+            </figure>
+
+            <figure>
+              <img
+                src="assets/personalized-ad-why.png"
+                width="1280"
+                height="900"
+                loading="lazy"
+                alt="Personalized ad with the Why this ad? panel open, showing advertiser, payer, placement, matched topics API and Backend, data used, and a link to change ad preferences."
+              />
+              <figcaption>
+                <strong>Transparent personalization.</strong> After opt-in, topic-matched ads show a “Why this
+                ad?” panel with the matched topics, the 24-hour data expiry, and a link to change preferences.
+              </figcaption>
+            </figure>
+
+            <figure>
+              <img
+                src="assets/chat-dark.png"
+                width="1280"
+                height="900"
+                loading="lazy"
+                alt="CodeGlow chat workspace in dark theme with a labeled ad card above the composer."
+              />
+              <figcaption>
+                <strong>Light, dark, or system theme.</strong> The amber ad card keeps AA contrast in both
+                themes, and ads never enter the LLM context.
+              </figcaption>
+            </figure>
+
+            <figure>
+              <img
+                src="assets/privacy-settings.png"
+                width="1280"
+                height="1493"
+                loading="lazy"
+                alt="Privacy settings page showing the personalization toggle, GPC status, stored topic tags with expiry, and buttons to delete ad data."
+              />
+              <figcaption>
+                <strong>Privacy settings.</strong> Toggle personalization, check GPC status, and see stored
+                topic tags with their 24-hour expiry.
+                <a href="assets/privacy-settings.png" rel="noopener">Open full screenshot ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Features ================= -->
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">What’s inside</p>
+            <h2 id="features-title">Everything you need to run a respectful ad-supported developer tool</h2>
+            <p class="lead">
+              CodeGlow ships as one Node.js 24 process with SQLite — no external database, Redis, ad network, or
+              third-party tracking.
+            </p>
+          </div>
+
+          <div class="features">
+            <article class="feature">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z" />
+                  <path d="M8 11h8M8 15h5" />
+                </svg>
+              </span>
+              <h3>AI coding assistant</h3>
+              <p>
+                Multi-turn chat with Markdown, syntax-highlighted code blocks, and one-click copy. Mock LLM by
+                default; connect any OpenAI-compatible provider with one env var.
+              </p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon icon-ad" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                  <path d="M7 10h4M7 14h7M17 10v4" />
+                </svg>
+              </span>
+              <h3>One labeled ad slot</h3>
+              <p>
+                A dedicated <code>chat_top_banner</code> placement above the composer. Every card carries an
+                “Ad” badge, advertiser name, “Why this ad?”, and a close button.
+              </p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 4 6v6c0 4.4 3.4 7.9 8 9 4.6-1.1 8-4.6 8-9V6l-8-3Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </span>
+              <h3>Consent-gated personalization</h3>
+              <p>
+                Non-personalized by default. With opt-in, up to 5 allowlisted topic tags from 26 developer topics
+                are kept for 24 hours — sensitive categories discard everything.
+              </p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="12" cy="5" rx="8" ry="3" />
+                  <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+                </svg>
+              </span>
+              <h3>Self-hosted direct-sold ad server</h3>
+              <p>
+                USD rate card, quote calculator, topic targeting, manual creative review, frequency caps, weighted
+                rotation, house-ad fallback, and billing integrity built in.
+              </p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18" />
+                  <path d="M7 15l4-4 3 3 5-6" />
+                </svg>
+              </span>
+              <h3>Real-time admin console</h3>
+              <p>
+                Track paid impressions, clicks, CTR, fill rate, estimated revenue, personalization share, and
+                review, approve, pause, or reject campaigns in <code>/admin</code>.
+              </p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <path d="m8 10 2 2-2 2M13 14h3" />
+                </svg>
+              </span>
+              <h3>English-first, production-minded</h3>
+              <p>
+                English default with a one-click 中文 switch, USD pricing everywhere, WCAG AA contrast, strict CSP
+                (<code>script-src 'self'</code>), rate limits, and structured logs without content.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Try locally ================= -->
+      <section class="section section-alt" id="try" aria-labelledby="try-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Try the Beta</p>
+            <h2 id="try-title">Run CodeGlow locally in three commands</h2>
+            <p class="lead">
+              You need Node.js 24 or newer. Everything runs on your machine with a local SQLite database — no
+              API keys or external services required.
+            </p>
+          </div>
+
+          <div class="try-grid">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                Terminal — quick start
+              </div>
+              <pre><code><span class="prompt">$ </span>npm ci
+<span class="prompt">$ </span>npm run build
+<span class="prompt">$ </span>npm start
+<span class="comment"># → CodeGlow listening on http://127.0.0.1:8787</span>
+<span class="comment"># Open http://127.0.0.1:8787 in your browser</span>
+<span class="comment"># Admin console: http://127.0.0.1:8787/admin</span>
+<span class="comment"># Advertise page: http://127.0.0.1:8787/advertise</span></code></pre>
+            </div>
+
+            <div class="side-stack">
+              <div class="callout callout-ad">
+                <h3>
+                  <span class="pill pill-ad">Demo token</span>
+                  Local demo admin token
+                </h3>
+                <p>
+                  Sign in at <code>/admin</code> with <code>capo-admin-2026</code>. This token is for local demos
+                  only: <code>NODE_ENV=production</code> refuses to start with the default token, so set a strong
+                  random <code>ADMIN_TOKEN</code> before deploying.
+                </p>
+              </div>
+              <div class="callout">
+                <h3>Go further</h3>
+                <p>
+                  Full setup, environment variables, API reference, and self-hosting guides (Docker, Fly.io,
+                  Render, VPS) live in the
+                  <a href="https://github.com/llinok111/codeglow#readme" rel="noopener">README</a> and
+                  <a href="https://github.com/llinok111/codeglow/blob/main/DEPLOY.md" rel="noopener">DEPLOY.md</a>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ol class="demo-steps" aria-label="Demo path">
+            <li>
+              <span class="step-num" aria-hidden="true">1</span>
+              <strong>Consent banner</strong>
+              <span class="step-text">Open <code>/</code> in a fresh tab. Before you choose, only a house ad (or nothing) appears.</span>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">2</span>
+              <strong>Chat</strong>
+              <span class="step-text">Accept all or enable personalization, then ask a developer question.</span>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">3</span>
+              <strong>Personalized ad + Why</strong>
+              <span class="step-text">After the reply, open “Why this ad?” to see matched topics and data use.</span>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">4</span>
+              <strong>/advertise</strong>
+              <span class="step-text">Try the quote calculator, pick up to 5 topics, and submit an application.</span>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">5</span>
+              <strong>/admin</strong>
+              <span class="step-text">Sign in with the demo token, approve and activate the campaign, and watch it serve.</span>
+            </li>
+          </ol>
+
+          <figure class="admin-figure">
+            <div class="crop">
+              <img
+                src="assets/admin-dashboard.png"
+                width="1280"
+                height="2929"
+                loading="lazy"
+                alt="CodeGlow admin console showing KPIs, delivery funnel, personalization share, house ad fallback, and a campaign review queue."
+              />
+              <a class="crop-link" href="assets/admin-dashboard.png" rel="noopener">Open full screenshot ↗</a>
+            </div>
+            <figcaption>
+              <strong>Admin console (<code>/admin</code>).</strong> KPIs, delivery funnel, personalization share,
+              house-ad fallback, and campaign review — all in USD. Screenshots use fictional demo advertisers.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ================= Advertise ================= -->
+      <section class="section" id="advertise" aria-labelledby="advertise-title">
+        <div class="wrap">
+          <div class="ad-panel">
+            <div class="ad-panel-head">
+              <p class="eyebrow eyebrow-ad">For advertisers</p>
+              <h2 id="advertise-title">Advertise on CodeGlow</h2>
+              <p class="lead">
+                Put your developer product directly above the chat composer, in front of developers who are
+                actively writing code. One slot, one sponsor, no auction, no third-party ad network.
+              </p>
+              <ul class="placement-chips" aria-label="Placement highlights">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  Above the chat composer
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  Single slot · 100% share of voice
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  Clearly labeled “Ad”
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  Non-personalized by default
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  Consent-gated personalization
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                  Human review · no AI answers changed
+                </li>
+              </ul>
+            </div>
+
+            <div class="ad-panel-body">
+              <div class="rate-grid">
+                <article class="rate-card">
+                  <div class="rate-top">
+                    <span class="rate-name">CPM</span>
+                    <span class="pill">Awareness</span>
+                  </div>
+                  <div class="rate-price">$4.00</div>
+                  <div class="rate-unit">per 1,000 impressions</div>
+                  <ul class="rate-meta">
+                    <li><strong>Minimum budget:</strong> $40.00</li>
+                    <li>Billed proportionally at $0.004 per billable impression.</li>
+                    <li>Impressions count once after ≥1s and ≥50% visibility.</li>
+                  </ul>
+                </article>
+
+                <article class="rate-card">
+                  <div class="rate-top">
+                    <span class="rate-name">CPC</span>
+                    <span class="pill">Sign-ups</span>
+                  </div>
+                  <div class="rate-price">$0.40</div>
+                  <div class="rate-unit">per click</div>
+                  <ul class="rate-meta">
+                    <li><strong>Minimum budget:</strong> $25.00</li>
+                    <li>Billed per valid, deduplicated click.</li>
+                    <li>Expired or inactive-campaign clicks are never charged.</li>
+                  </ul>
+                </article>
+
+                <article class="rate-card rate-featured">
+                  <div class="rate-top">
+                    <span class="rate-name">Flat</span>
+                    <span class="pill pill-ad">Always-on</span>
+                  </div>
+                  <div class="rate-price">$399</div>
+                  <div class="rate-unit">per 30-day flight</div>
+                  <ul class="rate-meta">
+                    <li><strong>Minimum:</strong> $399.00 per 30 days</li>
+                    <li>Fixed contract price — no per-impression or per-click charges.</li>
+                    <li>Shorter flights prorated per day, rounded up (14 days = $187).</li>
+                  </ul>
+                </article>
+              </div>
+
+              <div class="advertise-two-col">
+                <div>
+                  <h3>How to apply</h3>
+                  <ol class="apply-list">
+                    <li>
+                      <span class="step-num" aria-hidden="true">1</span>
+                      <div>
+                        <strong>Open an ad application issue</strong>
+                        <p>
+                          Use the GitHub issue form to send your company, website, contact email, billing model,
+                          budget, schedule, optional topics (up to 5 of 26), and ad copy. Headline 2–40
+                          characters, description 6–120 characters, CTA 2–12 characters.
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="step-num" aria-hidden="true">2</span>
+                      <div>
+                        <strong>Or email us</strong>
+                        <p>
+                          Write to <code>advertise@codeglow.example</code>
+                          <em> (placeholder address — replace with the maintainer’s real contact email before
+                          accepting live orders)</em>.
+                        </p>
+                      </div>
+                    </li>
+                    <li>
+                      <span class="step-num" aria-hidden="true">3</span>
+                      <div>
+                        <strong>Review, invoice, go live</strong>
+                        <p>
+                          Every creative is reviewed by a human. We confirm schedule and invoice details, then
+                          activate the campaign in <code>/admin</code> — real-time impressions, clicks, and spend
+                          appear in the dashboard.
+                        </p>
+                      </div>
+                    </li>
+                  </ol>
+
+                  <div class="apply-actions">
+                    <a
+                      class="btn btn-ad"
+                      href="https://github.com/llinok111/codeglow/issues/new?template=advertise.yml"
+                      rel="noopener"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      Open an ad application
+                    </a>
+                    <a
+                      class="btn btn-secondary"
+                      href="https://github.com/llinok111/codeglow/blob/main/.github/ISSUE_TEMPLATE/advertise.yml"
+                      rel="noopener"
+                    >
+                      Preview the application form
+                    </a>
+                  </div>
+
+                  <p class="beta-note">
+                    <strong>Beta note:</strong> CodeGlow is a public demo beta. There is no online payment —
+                    submitting an application is free, nothing is charged until a human confirms the order, and
+                    billing is invoiced separately. Demo campaigns and advertisers in the seed database are
+                    fictional. Topic-targeted campaigns are only shown to users who explicitly opt in to
+                    personalization; GPC always forces non-personalized ads.
+                  </p>
+                </div>
+
+                <figure class="ad-figure">
+                  <div class="crop">
+                    <img
+                      src="assets/advertise-page.png"
+                      width="1280"
+                      height="2280"
+                      loading="lazy"
+                      alt="CodeGlow advertise page with placement preview, USD rate card, live quote calculator, topic targeting checkboxes, and the ad application form."
+                    />
+                    <a class="crop-link" href="assets/advertise-page.png" rel="noopener">Open full screenshot ↗</a>
+                  </div>
+                  <figcaption>
+                    The <code>/advertise</code> page: placement preview, USD rate card, live quote calculator,
+                    topic targeting, and the application form.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Compliance & privacy ================= -->
+      <section class="section section-alt" id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Compliance &amp; privacy</p>
+            <h2 id="privacy-title">Advertising that respects the developer using the tool</h2>
+            <p class="lead">
+              CodeGlow is designed so a developer never has to guess whether they are looking at an ad, why they
+              are seeing it, or what data was used.
+            </p>
+          </div>
+
+          <div class="compliance-grid">
+            <article class="compliance-item">
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                Always labeled “Ad”
+              </h3>
+              <p>
+                Every paid card shows an “Ad” badge and the advertiser name, plus the persistent note “Ads are
+                separate from AI answers and never change AI responses.”
+              </p>
+            </article>
+
+            <article class="compliance-item">
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                Consent-gated personalization
+              </h3>
+              <p>
+                Before a choice is made, no paid ads are served. Personalization is off by default, and “Reject
+                non-essential” keeps ads non-personalized (placement, language, device class, frequency capping).
+              </p>
+            </article>
+
+            <article class="compliance-item">
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                Global Privacy Control honored
+              </h3>
+              <p>
+                A <code>Sec-GPC: 1</code> header or <code>navigator.globalPrivacyControl</code> forces
+                non-personalized ads, disables the personalization toggle, and suppresses the consent banner.
+              </p>
+            </article>
+
+            <article class="compliance-item">
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                No raw prompts stored
+              </h3>
+              <p>
+                After opt-in, only up to 5 topic tags from a 26-topic allowlist are stored for 24 hours. Message
+                text is never stored or logged; any of 13 sensitive categories discards all tags.
+              </p>
+            </article>
+
+            <article class="compliance-item">
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                No third-party ad tech
+              </h3>
+              <p>
+                No external ad networks, no third-party cookies, no tracking pixels. The random ad session id
+                lives in <code>sessionStorage</code>, and ads are served by the self-hosted server.
+              </p>
+            </article>
+
+            <article class="compliance-item">
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7" /></svg>
+                Strict isolation &amp; CSP
+              </h3>
+              <p>
+                Ad copy and topic tags never enter the LLM context. The app ships a strict Content Security
+                Policy (<code>script-src 'self'</code>), rate limits, and structured access logs without query
+                strings, bodies, tokens, or chat content.
+              </p>
+            </article>
+          </div>
+
+          <p class="compliance-foot">
+            <span><strong>Withdraw anytime:</strong> the <code>/privacy-settings</code> toggle or “Do Not Sell or Share My Personal Information” clears stored topic tags immediately.</span>
+            <span><strong>Legal templates:</strong> <code>/privacy</code> and <code>/terms</code> ship as drafts with placeholders — have counsel review them before a production launch.</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= Roadmap ================= -->
+      <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Roadmap</p>
+            <h2 id="roadmap-title">What comes after the v0.1.0-beta demo</h2>
+            <p class="lead">
+              This Beta is a working end-to-end demo: chat, ad serving, consent, billing math, and admin review.
+              Here is what we plan to build next.
+            </p>
+          </div>
+
+          <ul class="roadmap">
+            <li>
+              <span class="pill">Planned</span>
+              <div>
+                <strong>Online payments &amp; self-serve checkout</strong>
+                <span class="roadmap-desc">Card billing for CPM, CPC, and Flat campaigns, with receipts and budget top-ups.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pill">Planned</span>
+              <div>
+                <strong>Click-through interstitial (中间页)</strong>
+                <span class="roadmap-desc">An in-app “You are leaving CodeGlow — this is an ad” page before the advertiser’s landing page, with a one-time redirect token.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pill">Planned</span>
+              <div>
+                <strong>Report ad &amp; persistent dismiss</strong>
+                <span class="roadmap-desc">A per-ad report entry point with an admin review queue, plus dismissals that survive reloads.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pill">Planned</span>
+              <div>
+                <strong>Advertiser dashboard</strong>
+                <span class="roadmap-desc">Self-serve campaign status, delivery, and spend without needing an admin.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pill">Planned</span>
+              <div>
+                <strong>More LLM providers</strong>
+                <span class="roadmap-desc">First-class adapters beyond the mock and OpenAI-compatible providers.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pill">Planned</span>
+              <div>
+                <strong>Durable multi-instance storage</strong>
+                <span class="roadmap-desc">Optional Postgres path alongside the single-node SQLite default.</span>
+              </div>
+            </li>
+          </ul>
+
+          <p class="roadmap-cta">
+            Have a different priority or found a bug in the Beta?
+            <a href="https://github.com/llinok111/codeglow/issues/new/choose" rel="noopener">Open an issue on GitHub</a>
+            — bug reports, feature requests, and ad applications all go through issue templates.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= Footer ================= -->
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="#top" aria-label="CodeGlow home">
+              <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <rect width="64" height="64" rx="16" fill="#101828" />
+                <path
+                  d="M24 20 12 32l12 12M40 20l12 12-12 12M36 16l-8 32"
+                  stroke="#818cf8"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  fill="none"
+                />
+              </svg>
+              <span class="brand-text">CodeGlow</span>
+            </a>
+            <p>
+              AI coding assistant with clearly labeled ads above the composer. Ads are separate from AI answers
+              and never change AI responses.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>Project</h3>
+            <ul>
+              <li><a href="https://github.com/llinok111/codeglow" rel="noopener">GitHub repository</a></li>
+              <li><a href="https://github.com/llinok111/codeglow#readme" rel="noopener">README &amp; docs</a></li>
+              <li><a href="https://github.com/llinok111/codeglow/releases/tag/v0.1.0-beta" rel="noopener">Release v0.1.0-beta</a></li>
+              <li><a href="https://github.com/llinok111/codeglow/issues" rel="noopener">Issues &amp; feedback</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Advertise</h3>
+            <ul>
+              <li><a href="#advertise">Placement &amp; rate card</a></li>
+              <li>
+                <a href="https://github.com/llinok111/codeglow/issues/new?template=advertise.yml" rel="noopener">
+                  Open an ad application
+                </a>
+              </li>
+              <li><a href="#privacy">Privacy &amp; compliance</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="https://github.com/llinok111/codeglow/blob/main/LICENSE" rel="noopener">MIT License</a></li>
+              <li><a href="https://github.com/llinok111/codeglow/blob/main/DEPLOY.md" rel="noopener">Deployment guide</a></li>
+              <li><a href="https://github.com/llinok111/codeglow/blob/main/docs/launch-post.md" rel="noopener">Launch kit</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 CodeGlow contributors · MIT License</span>
+          <span>Beta — early preview, APIs and data may change. Screenshots show fictional demo advertisers.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

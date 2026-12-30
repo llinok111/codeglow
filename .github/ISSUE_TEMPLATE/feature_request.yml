@@ -1,0 +1,50 @@
+name: Feature request
+description: Suggest an improvement or a new capability for CodeGlow.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Looking to place an ad? Use the **Advertise on CodeGlow** template instead of this form.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the workflow or pain point.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat / AI assistant
+        - Ad slot / serving
+        - Consent / privacy
+        - Advertise page / advertiser experience
+        - Admin console
+        - Deploy / self-hosting
+        - Docs / landing page
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true

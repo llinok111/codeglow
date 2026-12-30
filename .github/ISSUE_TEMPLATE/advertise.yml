@@ -1,0 +1,123 @@
+name: Advertise on CodeGlow
+description: Apply for the composer-top ad slot (CPM $4.00, CPC $0.40, or Flat $399 / 30 days).
+title: "[Ad application] "
+labels: ["advertise"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest in advertising on CodeGlow (Beta).
+
+        - **Placement:** a single slot directly above the chat composer — 100% share of voice, always labeled "Ad".
+        - **Rate card (USD):** CPM $4.00 per 1,000 impressions (min $40) · CPC $0.40 per click (min $25) · Flat $399 per 30 days (prorated per day).
+        - **Review:** every application is reviewed manually before going live. No online payment is collected — this Beta bills by invoice.
+        - **Privacy:** ads are non-personalized by default; topic targeting only applies to users who explicitly opt in to personalization.
+
+        Please do not include passwords, API keys, or other secrets in this form.
+  - type: input
+    id: company
+    attributes:
+      label: Company / product name
+      placeholder: Acme DevTools
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Website or product URL
+      placeholder: https://acme.example.com
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact email
+      description: Where we should reach you about review and billing.
+      placeholder: you@acme.example.com
+    validations:
+      required: true
+  - type: dropdown
+    id: billing_model
+    attributes:
+      label: Billing model
+      options:
+        - CPM — $4.00 per 1,000 impressions (min $40)
+        - CPC — $0.40 per click (min $25)
+        - Flat — $399 per 30 days (prorated per day)
+        - Not sure yet — recommend one
+    validations:
+      required: true
+  - type: input
+    id: budget
+    attributes:
+      label: Budget (USD)
+      description: Total budget or contract value. CPM min $40, CPC min $25, Flat $399 per 30 days.
+      placeholder: "400"
+    validations:
+      required: true
+  - type: input
+    id: schedule
+    attributes:
+      label: Preferred schedule
+      description: Start date and flight length (for example, "2027-01-15 for 30 days").
+      placeholder: 2027-01-15 for 30 days
+    validations:
+      required: false
+  - type: input
+    id: topics
+    attributes:
+      label: Topic targeting (optional, up to 5)
+      description: Comma-separated topics from the allowlist (for example, databases, frontend, backend, api, devops, ai-ml). Leave empty for a non-personalized campaign.
+      placeholder: frontend, api, devops
+    validations:
+      required: false
+  - type: input
+    id: headline
+    attributes:
+      label: Ad headline
+      description: 2–40 characters, plain text.
+      placeholder: Ship faster with Acme CI
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Ad description
+      description: 6–120 characters, plain text.
+      placeholder: One line about your audience, key benefit, and offer.
+    validations:
+      required: true
+  - type: input
+    id: cta
+    attributes:
+      label: CTA text
+      description: 2–12 characters (for example, "Learn more" or "Start free trial").
+      placeholder: Learn more
+    validations:
+      required: true
+  - type: input
+    id: landing_url
+    attributes:
+      label: Landing page URL
+      description: http:// or https:// only.
+      placeholder: https://acme.example.com/launch
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Optional context — creative assets, targeting questions, invoice details.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: The ad copy is truthful, lawful, and lands on the URL above.
+          required: true
+        - label: I understand CodeGlow is in Beta — applications are reviewed manually, no online payment is collected, and billing is invoiced separately.
+          required: true
+        - label: I understand ads are labeled "Ad", non-personalized by default, and topic-targeted only for users who opt in.
+          required: true

@@ -1,7 +1,7 @@
 # CodeGlow 码光 · AI 编程助手（海外版）
 
-> **Beta — 早期预览版，API 与数据可能变化。** 当前版本 `v0.2.0-beta` 是第二个公开演示 Beta：在 `v0.1.0-beta` 基础上修复 16 项功能缺陷并完成 UI 配色/细节二轮优化。欢迎本地运行试用并在 Issues 反馈问题。  
-> 落地页：<https://llinok111.github.io/codeglow/> · 仓库：<https://github.com/llinok111/codeglow> · 发布说明：[v0.2.0-beta](https://github.com/llinok111/codeglow/releases/tag/v0.2.0-beta)
+> **Beta — 早期预览版，API 与数据可能变化。** 当前版本 `v0.3.0-beta` 是第三个公开演示 Beta：全新「紫霞（Violet Dusk）」UI 重设计 —— 紫罗兰设计系统、以 `tokens.css` 为单一来源的模块化 CSS 架构、全部页面浅/深色与 EN/中文重绘，后端与 API 零改动。欢迎本地运行试用并在 Issues 反馈问题。  
+> 落地页：<https://llinok111.github.io/codeglow/> · 仓库：<https://github.com/llinok111/codeglow> · 发布说明：[v0.3.0-beta](https://github.com/llinok111/codeglow/releases/tag/v0.3.0-beta)
 
 CodeGlow 是面向开发者的英文优先 AI 编程助手：在聊天输入框上方提供**清晰标识的广告位**，内置**自建直客广告服务器**、**同意式个性化广告**，以及实时**管理后台**（订单审核、投放/计费/个性化统计）。
 
@@ -17,11 +17,14 @@ CodeGlow 是面向开发者的英文优先 AI 编程助手：在聊天输入框�
 
 ---
 
-## v0.2.0-beta 更新
+## v0.3.0-beta 更新
 
-- **16 项功能缺陷修复**：聊天失败重试与长对话载荷裁剪、同意保存失败回滚与错误提示、`sessionStorage` 被禁时的会话兜底、切换界面语言不再触发重新投放广告、多标签页同意/聊天/主题/语言同步、旧 `consent_version` 处理、按时区计算排期与“今天”边界、Flat 计费空预算报价提交、Admin 重新审核备注预填、聊天错误与后台 kicker 本地化、emoji 安全截断等。
-- **UI 配色与细节优化**：浅/深色边框、表面与阴影 token 微调，KPI 图标配色、active 态、悬停/焦点反馈与长标签换行。
-- **测试**：Vitest 13 个文件 / 154 个用例，浏览器端到端 QA 303 条断言。
+- **紫霞（Violet Dusk）主题**：主色紫罗兰 `#7C3AED`（深色 `#A78BFA`），暖紫中性表面；琥珀色只留给广告披露（Ad 徽标、广告卡与合规说明）；蓝色/靛蓝从设计 token 中移除。
+- **工程化 CSS 架构**：`src/client/styles/tokens.css` 为设计 token 单一来源；原单文件样式拆分为 29 个文件（tokens、base、layout、22 个组件、5 个页面、`main.css`），BEM 命名；新增 `qa/token-audit.mjs` 强制 token 契约（0 违规）。
+- **全页面重绘**：聊天工作台、广告卡、同意横幅、隐私设置、隐私政策、服务条款、404、`/advertise`、`/admin` 的浅/深色与 EN/中文界面，合规红线与 `data-testid` 全部保留，后端零改动。
+- **测试**：Vitest 13 个文件 / 154 个用例，浏览器端到端 QA 303 条断言，对比度审计 0 违规，同意横幅与标题审计 273/273。
+
+上一版本 **v0.2.0-beta**：16 项功能缺陷修复 + UI 配色/细节优化。
 
 ---
 
@@ -75,6 +78,7 @@ CodeGlow 是面向开发者的英文优先 AI 编程助手：在聊天输入框�
 ### 国际化与体验
 - 默认英文，聊天页、广告合作页、管理后台登录/顶栏、法律页均提供 EN / 中文切换。
 - 数字/日期本地化，金额统一 USD；桌面、平板（768 px）与移动端（390 px）响应式，无横向溢出。
+- **紫霞（Violet Dusk）设计系统**：`src/client/styles/tokens.css` 为设计 token 单一来源，由模块化组件/页面样式（BEM 命名）统一引用；浅/深色共用同一紫罗兰主色（`#7C3AED` / `#A78BFA`），琥珀色仅用于广告披露。
 - 浅色 / 深色 / 跟随系统主题切换：聊天侧栏与隐私设置「外观」卡片均可切换，偏好存于 `cg_theme_v1`，首屏渲染前生效、无闪烁。
 - 消息操作（复制、重新生成最后一条回复）、代码块一键复制与轻量语法高亮、桌面侧栏可折叠、移动端历史抽屉（焦点圈定 + ESC 关闭）。
 - 紧凑的输入框上方广告卡（桌面 84–94 px、移动 88–96 px），桌面端 "Why this ad?" 为浮层、移动端内联展开；骨架屏与加载后卡片等高。
@@ -182,7 +186,7 @@ npm run backup      # 使用 VACUUM INTO 生成一致性备份并校验 integrit
 ## 测试与部署
 
 - `npm test`：覆盖投放规则、追踪与计费完整性（含暂停/驳回/耗尽后不计费）、USD 报价与主题校验、管理审核流程、聊天与 prompt 隔离、同意/GPC/撤回/删除、13 类敏感主题、26 主题提取、个性化投放与统计、生产加固、部署文件与备份恢复。
-- 浏览器检查（可选，需本机 Chromium/Edge 且先 `npm run build`）：`node qa/e2e.mjs`（端到端流程 + 截图，自起 8792 端口服务，并在 8797 端口以默认频控配置复验同意后广告刷新链路，另含聊天重试/长对话、语言切换、同意保存失败、多标签同步、旧同意版本、时区偏移与后台重新审核的回归阶段；截图默认写入 `renders/e2e/`，可用 `E2E_ART_DIR` 覆盖）、`node qa/contrast-audit.mjs`（浅/深两套主题的 WCAG 对比度审计，默认输出 `renders/contrast-audit/`）、`node qa/banner-heading-audit.mjs`（同意横幅几何、标题层级与默认配置链路，默认输出 `renders/banner-audit/`）。
+- 浏览器检查（可选，需本机 Chromium/Edge 且先 `npm run build`）：`node qa/e2e.mjs`（端到端流程 + 截图，自起 8792 端口服务，并在 8797 端口以默认频控配置复验同意后广告刷新链路，另含聊天重试/长对话、语言切换、同意保存失败、多标签同步、旧同意版本、时区偏移与后台重新审核的回归阶段；截图默认写入 `renders/e2e/`，可用 `E2E_ART_DIR` 覆盖）、`node qa/contrast-audit.mjs`（浅/深两套主题的 WCAG 对比度审计，默认输出 `renders/contrast-audit/`）、`node qa/banner-heading-audit.mjs`（同意横幅几何、标题层级与默认配置链路，默认输出 `renders/banner-audit/`）、`node qa/token-audit.mjs`（`src/client/styles/` 设计 token 契约审计，默认输出 `renders/token-audit/`）、`node qa/capture-redesign.mjs`（可选的前后对比截图矩阵，设置 `OLD_STATIC_DIR` 指向旧版构建，默认输出 `renders/redesign/`）。
 - 单测补充：`tests/serving-timing.test.ts`（默认频控下的 `next_eligible_at` / `retry_after_ms` 时序提示与主题优先投放）、`tests/ad-refresh.test.ts`（前端刷新合并/冷却等待/缓存复用逻辑）、`tests/client-chat.test.ts`（长对话载荷裁剪、重试历史、码点截断、多标签会话合并/删除）、`tests/timezone-schedule.test.ts`（时区偏移排期与“今天”边界）、`tests/flat-budget.test.ts`（Flat 空预算报价与提交）、`tests/consent-version.test.ts`（旧同意版本重新弹横幅）。
 - 部署：参见 [DEPLOY.md](DEPLOY.md)（Docker、Docker Compose、Fly.io Free、Render、VPS、生产检查清单、备份与凭据交接）。
 
@@ -226,7 +230,7 @@ npm run backup      # 使用 VACUUM INTO 生成一致性备份并校验 integrit
 
 ## 已知限制
 
-- 当前为 `v0.2.0-beta` 早期预览版，API、数据库结构、价格与 UI 可能随版本变化。
+- 当前为 `v0.3.0-beta` 早期预览版，API、数据库结构、价格与 UI 可能随版本变化。
 - 未集成在线支付：申请通过后由线下/人工开票结算。
 - 不接入真实广告网络；演示数据为虚构内容。
 - `/privacy` 与 `/terms` 为英文模板，占位符需替换并经律师审阅。
@@ -239,8 +243,9 @@ npm run backup      # 使用 VACUUM INTO 生成一致性备份并校验 integrit
 
 ## 路线图（Beta 之后）
 
-CodeGlow `v0.2.0-beta` 是第二个公开演示 Beta（在 `v0.1.0-beta` 基础上修复缺陷并刷新 UI）。后续计划：
+CodeGlow `v0.3.0-beta` 是第三个公开演示 Beta（在 `v0.2.0-beta` 基础上完成紫霞 Violet Dusk UI 重设计与模块化 CSS 架构）。后续计划：
 
+- **紫霞（Violet Dusk）UI 重设计 —— 已在 `v0.3.0-beta` 上线**：紫罗兰设计 token（`tokens.css` 单一来源）、模块化 CSS 架构，全部页面浅/深色与 EN/中文重绘。
 - **在线支付与自助结账**：CPM / CPC / Flat 活动支持卡片支付、收据与预算充值。
 - **点击中间页**：点击广告后先展示站内 "You are leaving CodeGlow — this is an ad" 中间页，再以一次性令牌跳转落地页。
 - **举报与持久关闭**：广告举报入口 + 后台处理队列；服务端记录关闭状态，刷新后仍然生效。

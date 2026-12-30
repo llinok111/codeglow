@@ -1,11 +1,11 @@
 # CodeGlow — AI Coding Assistant with Clearly Labeled Ads
 
-[![Status: Beta — early preview](https://img.shields.io/badge/status-Beta%20%E2%80%94%20early%20preview-B45309)](https://github.com/llinok111/codeglow/releases/tag/v0.2.0-beta)
-[![License: MIT](https://img.shields.io/badge/license-MIT-4F46E5.svg)](LICENSE)
+[![Status: Beta — early preview](https://img.shields.io/badge/status-Beta%20%E2%80%94%20early%20preview-7C3AED)](https://github.com/llinok111/codeglow/releases/tag/v0.3.0-beta)
+[![License: MIT](https://img.shields.io/badge/license-MIT-7C3AED.svg)](LICENSE)
 [![CI](https://github.com/llinok111/codeglow/actions/workflows/ci.yml/badge.svg)](https://github.com/llinok111/codeglow/actions/workflows/ci.yml)
 [![Node.js >= 24](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](package.json)
 
-> **Beta — early preview, APIs and data may change.** CodeGlow `v0.2.0-beta` is the second public demo beta: 16 reliability, privacy, and UX bug fixes plus a UI color/detail refresh on top of `v0.1.0-beta`. Run it locally, kick the tires, and tell us what breaks. See the [v0.2.0-beta release notes](https://github.com/llinok111/codeglow/releases/tag/v0.2.0-beta) and the [landing page](https://llinok111.github.io/codeglow/).
+> **Beta — early preview, APIs and data may change.** CodeGlow `v0.3.0-beta` is the third public demo beta: the **Violet Dusk (紫霞)** UI redesign — a violet design system, a modular token-driven CSS architecture, and every page redrawn in light/dark and EN/中文 — with no backend or API changes. Run it locally, kick the tires, and tell us what breaks. See the [v0.3.0-beta release notes](https://github.com/llinok111/codeglow/releases/tag/v0.3.0-beta) and the [landing page](https://llinok111.github.io/codeglow/).
 
 **CodeGlow is an English-first AI coding assistant for developers with a clearly labeled ad slot above the chat composer**, a self-hosted direct-sold ad server, consent-gated personalized ads, and a real-time admin console for reviewing orders and monitoring delivery, billing, and personalization metrics.
 
@@ -38,11 +38,14 @@ More screenshots (mobile, privacy settings, admin review modal, Chinese UI) live
 
 ---
 
-## What's new in v0.2.0-beta
+## What's new in v0.3.0-beta
 
-- **16 bug fixes** across chat, consent, scheduling, billing quotes, storage edge cases, and multi-tab sync: retry after a failed regenerate, long-conversation payload trimming, consent-save failure rollback with an inline error, blocked `sessionStorage`, language switching no longer re-serves ads, cross-tab consent / chat / theme / language sync, stale `consent_version` handling, timezone-aware scheduling and "today" boundaries, flat-rate quotes with an empty budget, admin re-review note prefill, localized chat errors and admin kicker, and emoji-safe truncation.
-- **UI color & detail polish**: refined light/dark border, surface, and shadow tokens, KPI icon colors, active states, hover/focus feedback, and long-label wrapping.
-- **Tests**: 13 Vitest files / 154 tests, plus browser QA (303 end-to-end assertions).
+- **Violet Dusk (紫霞) theme** — a new violet primary (`#7C3AED`, `#A78BFA` in dark mode) on warm neutral surfaces; amber is reserved for ad disclosure only (the "Ad" badge, ad card, and compliance copy). Blue/indigo are gone from the design tokens.
+- **Modular CSS architecture** — `src/client/styles/tokens.css` is the single source of design tokens, and the old single-file stylesheet is split into 29 files (tokens, base, layout, 22 components, 5 pages, `main.css`) with BEM-style class names; `qa/token-audit.mjs` enforces the token contract (0 violations).
+- **Every page redrawn** — chat workspace, ad card, consent banner, privacy settings, privacy policy, terms, 404, `/advertise`, and `/admin` in light/dark themes and EN/中文, keeping every compliance rule and `data-testid` intact. Backend, ad serving, billing, and privacy logic are unchanged.
+- **Tests**: 13 Vitest files / 154 tests, 303 browser end-to-end assertions, 0 contrast violations, and 273/273 consent-banner and heading checks.
+
+Previous release: **v0.2.0-beta** shipped 16 reliability, privacy, and UX bug fixes plus a UI color/detail refresh on top of `v0.1.0-beta`.
 
 ---
 
@@ -103,6 +106,7 @@ More screenshots (mobile, privacy settings, admin review modal, Chinese UI) live
 - English by default; EN / 中文 switch in the chat header, Advertise page, Admin login/top bar, and legal pages.
 - Locale-aware number/date formatting, USD money formatting, and translated status/billing labels.
 - Responsive layouts for desktop, tablet (768 px) and mobile (390 px) with no horizontal overflow.
+- **Violet Dusk design system**: `src/client/styles/tokens.css` is the single source of design tokens, consumed by modular component and page stylesheets with BEM-style class names; the light and dark palettes share one violet accent (`#7C3AED` / `#A78BFA`) while amber is reserved for ad disclosure.
 - Light / Dark / System theme switch in the chat sidebar and in Privacy settings → Appearance; the preference is stored in `cg_theme_v1` and applied before first paint.
 - Chat message actions (Copy, Regenerate last reply), one-click code copy with lightweight syntax highlighting, collapsible desktop sidebar, and a focus-trapped mobile history drawer.
 - Compact composer-top ad card (84–94 px desktop, 88–96 px mobile) with a desktop "Why this ad?" popover and inline mobile expansion; the loading skeleton matches the loaded card height.
@@ -146,7 +150,7 @@ flowchart LR
   LLM -.->|OpenAI-compatible HTTP when configured| Provider["External LLM provider"]
 ```
 
-- **Frontend:** React 19 + Vite 6 (`src/client`), hand-written CSS design tokens (`src/client/styles.css`).
+- **Frontend:** React 19 + Vite 6 (`src/client`), hand-written modular CSS design system: `src/client/styles/tokens.css` (single source of design tokens) imported by `base.css`, `layout.css`, `components/*.css`, `pages/*.css`, and `main.css`.
 - **Backend:** Express 5 + `node:sqlite` (`src/server`), TypeScript compiled to `dist/server`.
 - **Persistence:** a single SQLite file (`data/adserver.db` by default) with tables `advertisers`, `campaigns`, `creatives`, `house_ads`, `ad_requests`, `impressions`, `clicks`, `consents`, `ad_context`.
 - **No external services required** in the default configuration.
@@ -284,9 +288,11 @@ Browser checks (optional, require a local Chromium/Edge and `npm run build` firs
 node qa/e2e.mjs               # end-to-end flows + screenshots (port 8792, plus a default-config instance on 8797)
 node qa/contrast-audit.mjs    # computed-style WCAG contrast audit across pages and both themes
 node qa/banner-heading-audit.mjs  # consent banner geometry, heading hierarchy, default-config flow
+node qa/token-audit.mjs       # design-token contract audit for src/client/styles/ (0 violations)
+node qa/capture-redesign.mjs  # optional before/after screenshot matrix (set OLD_STATIC_DIR to an older build)
 ```
 
-`qa/e2e.mjs` includes a default-config phase (no `AD_MIN_INTERVAL_SECONDS` / `AD_FREQ_CAP_PER_SESSION` overrides) that verifies Reject → non-personalized paid ad, Accept/Customize + chat → personalized ad with "Matched topics" in the Why panel, reload within the cooldown, consent banner geometry, hit targets, heading hierarchy, and mobile copy truncation, plus a regression phase for chat retry/long payloads, language switching, consent-save failure, multi-tab sync, stale consent versions, timezone offsets, and admin re-review. Screenshots default to `renders/e2e/`, `renders/contrast-audit/`, and `renders/banner-audit/`, and can be redirected with `E2E_ART_DIR`.
+`qa/e2e.mjs` includes a default-config phase (no `AD_MIN_INTERVAL_SECONDS` / `AD_FREQ_CAP_PER_SESSION` overrides) that verifies Reject → non-personalized paid ad, Accept/Customize + chat → personalized ad with "Matched topics" in the Why panel, reload within the cooldown, consent banner geometry, hit targets, heading hierarchy, and mobile copy truncation, plus a regression phase for chat retry/long payloads, language switching, consent-save failure, multi-tab sync, stale consent versions, timezone offsets, and admin re-review. Screenshots default to `renders/e2e/`, `renders/contrast-audit/`, `renders/banner-audit/`, `renders/token-audit/`, and `renders/redesign/`, and can be redirected with `E2E_ART_DIR`.
 
 The Vitest suite (13 files / 154 tests) covers:
 
@@ -368,7 +374,7 @@ src/
     pages/         ChatPage, AdvertisePage, AdminPage, PrivacyPolicyPage, TermsPage, PrivacySettingsPage
     App.tsx        client routing
     main.tsx       I18nProvider + PrivacyProvider + ThemeProvider
-    styles.css     design tokens and all component styles
+    styles/        tokens.css (single token source), base.css, layout.css, components/*.css, pages/*.css, main.css
   server/
     config.ts      env parsing and production guardrails
     db.ts          SQLite schema + migrations
@@ -379,7 +385,7 @@ src/
     llm/           mock provider (EN/ZH), OpenAI-compatible provider
     app.ts, index.ts
 scripts/           backup-db.mjs, reset-db.mjs
-qa/                e2e.mjs (Playwright end-to-end + screenshots), contrast-audit.mjs, banner-heading-audit.mjs
+qa/                e2e.mjs (Playwright end-to-end + screenshots), contrast-audit.mjs, banner-heading-audit.mjs, token-audit.mjs, capture-redesign.mjs
 tests/             Vitest suites
 docs/              index.html (GitHub Pages landing page), assets/, launch-post.md, screenshots/
 Dockerfile, docker-compose.yml, .dockerignore, .env.example, DEPLOY.md, LICENSE
@@ -389,7 +395,7 @@ Dockerfile, docker-compose.yml, .dockerignore, .env.example, DEPLOY.md, LICENSE
 
 ## Known limitations
 
-- **Beta status.** `v0.2.0-beta` is an early preview; APIs, database schema, pricing, and UI may change between releases.
+- **Beta status.** `v0.3.0-beta` is an early preview; APIs, database schema, pricing, and UI may change between releases.
 - **No online payments.** Advertisers submit applications; billing is tracked internally and invoiced separately. No card processor is integrated.
 - **No real ad network or external demand.** All ads are direct-sold and manually reviewed; the demo seed data is fictional.
 - **Legal templates only.** `/privacy` and `/terms` contain placeholders and are not legal advice.
@@ -403,8 +409,9 @@ Dockerfile, docker-compose.yml, .dockerignore, .env.example, DEPLOY.md, LICENSE
 
 ## Roadmap
 
-CodeGlow `v0.2.0-beta` is the second public demo beta (bug fixes and a UI refresh on top of `v0.1.0-beta`). Planned next:
+CodeGlow `v0.3.0-beta` is the third public demo beta (the Violet Dusk UI redesign and modular CSS architecture on top of `v0.2.0-beta`). Planned next:
 
+- **Violet Dusk UI redesign — shipped in `v0.3.0-beta`**: violet design tokens (`tokens.css` single source), a modular CSS architecture, and every page redrawn in light/dark and EN/中文.
 - **Online payments & self-serve checkout** — card billing for CPM/CPC/Flat campaigns, receipts, and budget top-ups.
 - **Click-through interstitial (中间页)** — an in-app "You are leaving CodeGlow — this is an ad" page between the click and the advertiser's landing page, with a one-time redirect token.
 - **Report ad & persistent dismiss** — a per-ad report entry point with an admin review queue, plus server-side dismissals that survive reloads.

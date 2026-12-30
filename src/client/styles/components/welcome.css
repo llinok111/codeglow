@@ -1,0 +1,197 @@
+/* ============================================================
+   Welcome — empty-state hero, suggestions, tips
+   ============================================================ */
+
+.welcome {
+  position: relative;
+  isolation: isolate;
+  max-width: var(--welcome-max);
+  margin: 0 auto;
+  padding-top: var(--welcome-pad-top);
+  text-align: center;
+}
+
+.welcome::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-6) * -1) calc(var(--space-6) * -1) auto;
+  height: 300px;
+  background: var(--gradient-welcome);
+  z-index: var(--z-below);
+  pointer-events: none;
+}
+
+.welcome-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 26px;
+  padding: 0 var(--space-2-5);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  box-shadow: var(--shadow-xs);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-text);
+}
+
+.welcome-eyebrow svg {
+  color: var(--accent);
+}
+
+.welcome h1 {
+  margin: var(--space-3-5) 0 var(--space-2-5);
+  font-size: var(--fs-display);
+  line-height: var(--lh-1-15);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.welcome-lead {
+  max-width: 560px;
+  margin: 0 auto;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-1-65);
+  color: var(--text-3);
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2-5);
+  margin-top: var(--space-6);
+}
+
+.suggestion-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition:
+    border-color var(--dur-1) var(--ease-std),
+    transform var(--dur-1) var(--ease-std),
+    box-shadow var(--dur-1) var(--ease-std);
+}
+
+.suggestion-card:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.suggestion-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--dur-1) var(--ease-std);
+}
+
+.suggestion-card:hover .suggestion-icon {
+  background: var(--accent);
+  color: var(--accent-solid-text);
+}
+
+.suggestion-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.suggestion-text strong {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.suggestion-text small {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  line-height: var(--lh-1-4);
+}
+
+.suggestion-arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition:
+    color var(--dur-1) var(--ease-std),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.suggestion-card:hover .suggestion-arrow {
+  color: var(--accent);
+  transform: translate(1px, -1px);
+}
+
+.welcome-tips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4-5);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.welcome-tips i {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-circle);
+  background: var(--border-strong);
+  display: inline-block;
+}
+
+@media (max-width: 640px) {
+  .welcome {
+    padding-top: var(--space-2);
+  }
+
+  .welcome::before {
+    inset: calc(var(--space-3) * -1) calc(var(--space-3) * -1) auto;
+    height: 220px;
+  }
+
+  .welcome h1 {
+    margin: var(--space-2-5) 0 var(--space-2);
+  }
+
+  .welcome-lead {
+    font-size: var(--fs-ui);
+  }
+
+  .suggestions {
+    margin-top: var(--space-4);
+  }
+
+  .suggestion-card {
+    min-height: 48px;
+    padding: var(--space-2-5) var(--space-3);
+  }
+
+  .suggestion-text small,
+  .suggestion-arrow {
+    display: none;
+  }
+
+  .welcome-tips {
+    margin-top: var(--space-3);
+  }
+}

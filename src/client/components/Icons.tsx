@@ -28,12 +28,12 @@ export function LogoMark({ size = 34 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="cg-logo-grad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#818cf8" />
-          <stop offset="0.55" stopColor="#6366f1" />
-          <stop offset="1" stopColor="#2dd4bf" />
+          <stop stopColor="#c4b5fd" />
+          <stop offset="0.55" stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#e879f9" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="17" fill="#101828" />
+      <rect width="64" height="64" rx="17" fill="#171122" />
       <rect x="1" y="1" width="62" height="62" rx="16" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
       <path
         d="M24.5 20.5 13 32l11.5 11.5M39.5 20.5 51 32 39.5 43.5M35.5 16.5l-7 31"

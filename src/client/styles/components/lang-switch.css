@@ -1,0 +1,55 @@
+/* ============================================================
+   Language switch — EN / 中文 segmented toggle
+   Hit targets: desktop ≥ 32×32, mobile ≥ 40×40.
+   ============================================================ */
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: var(--space-0-5);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.lang-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-width: 34px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  line-height: var(--lh-1);
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+
+.lang-switch button:hover {
+  color: var(--text-2);
+}
+
+.lang-switch button.is-active {
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-xs);
+}
+
+@media (max-width: 640px) {
+  .lang-switch {
+    height: 46px;
+  }
+
+  .lang-switch button {
+    height: 40px;
+    min-width: 44px;
+  }
+}

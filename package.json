@@ -1,6 +1,6 @@
 {
   "name": "codeglow-adcoder",
-  "version": "0.2.0-beta",
+  "version": "0.3.0-beta",
   "private": true,
   "description": "CodeGlow — AI coding assistant with a clearly labeled composer-top ad slot, consent-gated personalization, and a self-hosted direct-sold ad server (English-first overseas edition)",
   "type": "module",

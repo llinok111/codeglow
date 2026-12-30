@@ -1,0 +1,652 @@
+/* ============================================================
+   Ad card — compact composer-top slot (amber disclosure identity)
+   Geometry contract: desktop 84–94px, mobile 88–96px, skeleton equal height.
+   ============================================================ */
+
+.ad-region {
+  position: relative;
+}
+
+.ad-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "main actions"
+    "footer footer";
+  column-gap: var(--space-2-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--ad-border);
+  background: var(--ad-bg);
+  box-shadow: var(--ad-shadow);
+  padding: var(--space-2) var(--space-3) var(--space-1-5) var(--space-3-5);
+}
+
+.ad-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  background: var(--ad-accent);
+}
+
+.ad-main {
+  grid-area: main;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+  padding-right: var(--ad-main-pad-right);
+}
+
+.ad-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--ad-cta-bg);
+  color: var(--ad-cta-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-control);
+  font-weight: var(--fw-bold);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ad-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ad-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ad-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 15px;
+  line-height: var(--lh-ad-meta);
+  margin-bottom: var(--space-px);
+  min-width: 0;
+}
+
+.ad-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 15px;
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-xs);
+  background: var(--ad-badge-bg);
+  color: var(--ad-badge-text);
+  font-size: var(--fs-ad-badge);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-1);
+  letter-spacing: var(--ls-normal);
+  flex-shrink: 0;
+}
+
+.ad-advertiser {
+  font-size: var(--fs-ad-advertiser);
+  font-weight: var(--fw-semibold);
+  color: var(--ad-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ad-title {
+  margin: 0;
+  font-size: var(--fs-ad-title);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ad-title);
+  color: var(--ad-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ad-desc {
+  margin: 0;
+  font-size: var(--fs-ad-desc);
+  line-height: var(--lh-ad-desc);
+  color: var(--ad-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ad-thumb {
+  width: 48px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.ad-actions {
+  grid-area: actions;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding-right: var(--space-0-5);
+}
+
+.ad-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 30px;
+  max-width: 160px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--ad-cta-bg);
+  color: var(--ad-cta-text);
+  font-size: var(--fs-ad-desc);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background-color var(--dur-1) var(--ease-std);
+}
+
+.ad-cta:hover {
+  background: var(--ad-cta-hover);
+}
+
+.ad-cta svg {
+  flex-shrink: 0;
+}
+
+.ad-cta-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 0 var(--radius-lg) 0 var(--radius-md);
+  background: transparent;
+  color: var(--ad-close);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+
+.ad-close:hover {
+  background: var(--ad-divider);
+  color: var(--ad-close);
+}
+
+.ad-footer {
+  grid-area: footer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-top: calc(var(--space-1) - var(--space-px));
+  padding-top: calc(var(--space-1) - var(--space-px));
+  border-top: 1px dashed var(--ad-divider);
+  font-size: var(--fs-ad-meta);
+  line-height: var(--lh-ad-footer);
+  color: var(--ad-muted);
+}
+
+.ad-why-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: 32px;
+  margin: calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) calc(var(--space-1) * -1);
+  padding: 0 var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--ad-close);
+  font-size: var(--fs-ad-meta);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ad-footer);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ad-why-btn svg {
+  flex-shrink: 0;
+}
+
+.ad-why-short {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-ad-meta);
+  font-weight: var(--fw-medium);
+  color: var(--ad-muted);
+  opacity: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ad-why-short-compact {
+  display: none;
+}
+
+.ad-why-static {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ad-close);
+  font-size: var(--fs-ad-meta);
+  font-weight: var(--fw-semibold);
+  flex-shrink: 0;
+}
+
+/* Why panel: desktop popover anchored above the card (does not change dock height) */
+.ad-why-panel {
+  position: absolute;
+  left: var(--space-3);
+  bottom: calc(100% + var(--space-2));
+  z-index: var(--z-popover);
+  width: min(380px, calc(100% - 24px));
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  animation: why-in var(--dur-2) var(--ease-out);
+}
+
+@keyframes why-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ad-why-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.ad-why-head strong {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.ad-why-close {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+
+.ad-why-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.ad-why-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.ad-why-list > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.ad-why-list dt {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+}
+
+.ad-why-list dd {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-1-45);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.ad-why-separate {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-1-5);
+  color: var(--text-muted);
+}
+
+.ad-why-link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* House ad variant (violet family) */
+.ad-card-house {
+  background: var(--house-bg);
+  border-color: var(--house-border);
+}
+
+.ad-card-house::before {
+  background: var(--house-accent);
+}
+
+.ad-card-house .ad-avatar {
+  background: var(--house-cta-bg);
+  color: var(--house-cta-text);
+}
+
+.ad-card-house .ad-badge {
+  background: var(--house-badge-bg);
+  color: var(--house-badge-text);
+}
+
+.ad-card-house .ad-advertiser,
+.ad-card-house .ad-title {
+  color: var(--house-text);
+}
+
+.ad-card-house .ad-desc {
+  color: var(--house-text-2);
+}
+
+.ad-card-house .ad-cta {
+  background: var(--house-cta-bg);
+  color: var(--house-cta-text);
+}
+
+.ad-card-house .ad-cta:hover {
+  background: var(--house-cta-hover);
+}
+
+.ad-card-house .ad-close,
+.ad-card-house .ad-why-btn,
+.ad-card-house .ad-why-static {
+  color: var(--house-text-2);
+}
+
+.ad-card-house .ad-why-short {
+  color: var(--house-muted);
+}
+
+.ad-card-house .ad-footer {
+  border-top-color: var(--house-border);
+  color: var(--house-muted);
+}
+
+.ad-card-house .sk {
+  background: var(--house-sk);
+}
+
+.ad-card-static {
+  animation: none;
+}
+
+.ad-card-static .ad-cta {
+  cursor: default;
+}
+
+/* Skeleton: same height as the loaded card (no CLS) */
+.ad-card-skeleton {
+  height: 91px;
+  animation: none;
+}
+
+.ad-card-skeleton .ad-main {
+  align-items: center;
+}
+
+.ad-card-skeleton .ad-body {
+  gap: var(--space-1);
+}
+
+.ad-card-skeleton .ad-meta {
+  margin-bottom: 0;
+}
+
+.sk-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.sk-badge {
+  width: 26px;
+  height: 15px;
+  border-radius: var(--radius-xs);
+}
+
+.sk-line {
+  height: 9px;
+  border-radius: var(--radius-xs);
+}
+
+.sk-title {
+  height: 14px;
+  width: 72%;
+}
+
+.sk-desc {
+  height: 10px;
+  width: 54%;
+}
+
+.sk-cta {
+  width: 76px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+}
+
+.ad-footer-skeleton {
+  height: 20px;
+  align-items: center;
+}
+
+.ad-footer-skeleton .sk-line {
+  height: 9px;
+}
+
+@media (max-width: 640px) {
+  .ad-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) var(--space-3);
+  }
+
+  .ad-main {
+    gap: var(--space-2);
+    padding-right: var(--space-6);
+  }
+
+  .ad-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-caption);
+  }
+
+  .ad-meta {
+    height: 14px;
+    line-height: var(--lh-ad-meta-sm);
+    margin-bottom: 0;
+  }
+
+  .ad-badge {
+    height: 14px;
+    padding: 0 var(--space-1);
+  }
+
+  .ad-title {
+    line-height: var(--lh-ad-title-sm);
+  }
+
+  .ad-desc {
+    line-height: var(--lh-ad-desc-sm);
+  }
+
+  .ad-thumb {
+    width: 40px;
+    height: 30px;
+  }
+
+  .ad-actions {
+    position: absolute;
+    right: var(--space-2-5);
+    bottom: var(--space-1);
+    padding-right: 0;
+  }
+
+  .ad-cta {
+    height: 26px;
+    gap: var(--space-0-5);
+    padding: 0 var(--space-1-5);
+    border-radius: var(--radius-xs);
+    max-width: 112px;
+  }
+
+  .ad-cta svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .ad-close {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ad-footer {
+    height: 26px;
+    margin-top: calc(var(--space-1) - var(--space-px));
+    padding-top: 0;
+    padding-right: calc(var(--space-14) * 2);
+    align-items: center;
+  }
+
+  .ad-why-btn,
+  .ad-why-static {
+    font-size: var(--fs-micro);
+  }
+
+  .ad-why-btn {
+    height: 44px;
+    margin: calc(var(--space-2) * -1 - var(--space-px)) 0 calc(var(--space-2) * -1 - var(--space-px))
+      calc(var(--space-1) * -1);
+    padding: 0 var(--space-1);
+  }
+
+  .ad-why-short {
+    font-size: var(--fs-micro);
+  }
+
+  .ad-why-short-full {
+    display: none;
+  }
+
+  .ad-why-short-compact {
+    display: inline;
+  }
+
+  .ad-why-panel {
+    position: static;
+    width: auto;
+    margin-top: var(--space-1-5);
+    padding: var(--space-2) 0 0;
+    border: none;
+    border-top: 1px dashed var(--ad-divider);
+    border-radius: 0;
+    box-shadow: none;
+    max-height: 40dvh;
+    overflow-y: auto;
+    animation: none;
+  }
+
+  .ad-card-house .ad-why-panel {
+    border-top-color: var(--house-border);
+  }
+
+  .ad-why-close {
+    display: none;
+  }
+
+  .ad-card-skeleton {
+    height: 90px;
+  }
+
+  .sk-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+  }
+
+  .sk-cta {
+    width: 72px;
+    height: 26px;
+    border-radius: var(--radius-xs);
+  }
+
+  .ad-footer-skeleton {
+    height: 26px;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .ad-why-short {
+    display: none;
+  }
+
+  .ad-footer {
+    padding-right: calc(var(--space-14) * 2 - var(--space-1));
+  }
+}

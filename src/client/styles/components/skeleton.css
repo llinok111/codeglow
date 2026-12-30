@@ -1,0 +1,36 @@
+/* ============================================================
+   Skeletons — shimmer blocks & admin placeholder lines
+   ============================================================ */
+
+.sk {
+  display: block;
+  border-radius: var(--radius-xs);
+  background: var(--ad-sk);
+  animation: shimmer var(--dur-shimmer) linear infinite;
+}
+
+.skeleton-line {
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-3);
+  animation: shimmer var(--dur-shimmer) linear infinite;
+}
+
+.skeleton-short {
+  width: 42%;
+}
+
+.skeleton-value {
+  height: 24px;
+  width: 58%;
+}
+
+.skeleton-title {
+  height: 14px;
+  width: 40%;
+}
+
+.skeleton-bar {
+  height: 12px;
+  width: 100%;
+}

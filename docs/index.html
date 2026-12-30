@@ -8,7 +8,7 @@
       name="description"
       content="CodeGlow is an open-source (MIT) Beta AI coding assistant for developers with one clearly labeled ad slot above the chat composer: 100% share of voice, non-personalized by default, consent-gated personalization, no raw prompts stored. Try it locally or advertise on CodeGlow."
     />
-    <meta name="theme-color" content="#101828" />
+    <meta name="theme-color" content="#f7f5fb" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="CodeGlow — AI coding assistant with clearly labeled ads above the composer" />
     <meta
@@ -20,37 +20,38 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23101828'/%3E%3Cpath d='M24 20 12 32l12 12M40 20l12 12-12 12M36 16l-8 32' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23c4b5fd'/%3E%3Cstop offset='0.55' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%23e879f9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23171122'/%3E%3Cpath d='M24 20 12 32l12 12M40 20l12 12-12 12M36 16l-8 32' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
     />
     <style>
       /* ============================================================
-         CodeGlow landing page — design tokens mirror src/client/styles.css
+         CodeGlow landing page — design tokens mirror src/client/styles/tokens.css
+         Theme: Violet Dusk (紫霞) — violet accent on warm neutral surfaces, amber for ad disclosure.
          Light + dark via prefers-color-scheme. No external assets.
          ============================================================ */
       :root {
         color-scheme: light dark;
-        --bg: #f6f7f9;
+        --bg: #f7f5fb;
         --surface: #ffffff;
-        --surface-2: #f1f3f7;
-        --surface-3: #e8ecf2;
-        --border: #e3e7ee;
-        --border-strong: #cdd4df;
-        --text: #0f172a;
-        --text-2: #334155;
-        --text-muted: #5b6577;
-        --accent: #4f46e5;
-        --accent-hover: #4338ca;
-        --accent-text: #3730a3;
-        --accent-soft: #eef2ff;
-        --accent-border: #c7d2fe;
-        --accent-solid: #4f46e5;
-        --accent-solid-hover: #4338ca;
-        --focus: #4f46e5;
+        --surface-2: #f3f0f9;
+        --surface-3: #eae5f3;
+        --border: #e9e3f2;
+        --border-strong: #cfc6e0;
+        --text: #1a1325;
+        --text-2: #3b3150;
+        --text-muted: #695c80;
+        --accent: #7c3aed;
+        --accent-hover: #6d28d9;
+        --accent-text: #5b21b6;
+        --accent-soft: #f3eeff;
+        --accent-border: #dacbff;
+        --accent-solid: #7c3aed;
+        --accent-solid-hover: #6d28d9;
+        --focus: #7c3aed;
         --ad-bg: #fff9ee;
         --ad-border: #e9d2a4;
-        --ad-accent: #b45309;
+        --ad-accent: #d97706;
         --ad-text: #3b2408;
-        --ad-muted: #6b4a1c;
+        --ad-muted: #7a5826;
         --ad-badge-bg: #92400e;
         --ad-badge-text: #ffffff;
         --ad-cta-bg: #b45309;
@@ -59,15 +60,15 @@
         --success: #047857;
         --success-soft: #ecfdf5;
         --success-border: #a7f3d0;
-        --header-bg: rgba(255, 255, 255, 0.88);
-        --code-bg: #0b1220;
-        --code-border: #1e293b;
-        --code-text: #e2e8f0;
-        --code-muted: #94a3b8;
-        --code-accent: #a5b4fc;
-        --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-        --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-        --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.16);
+        --header-bg: rgba(255, 255, 255, 0.86);
+        --code-bg: #130f1f;
+        --code-border: #2b2340;
+        --code-text: #ece6f7;
+        --code-muted: #9c90b5;
+        --code-accent: #c4b5fd;
+        --shadow-sm: 0 1px 3px rgba(26, 19, 37, 0.07), 0 1px 2px rgba(26, 19, 37, 0.04);
+        --shadow-md: 0 8px 24px rgba(26, 19, 37, 0.09), 0 1px 2px rgba(26, 19, 37, 0.04);
+        --shadow-lg: 0 24px 56px rgba(26, 19, 37, 0.18);
         --radius-sm: 8px;
         --radius-md: 10px;
         --radius-lg: 14px;
@@ -82,23 +83,23 @@
 
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0b0f17;
-          --surface: #111827;
-          --surface-2: #1a2232;
-          --surface-3: #232d40;
-          --border: #263043;
-          --border-strong: #36435c;
-          --text: #e8ecf4;
-          --text-2: #c3ccda;
-          --text-muted: #94a1b5;
-          --accent: #818cf8;
-          --accent-hover: #6366f1;
-          --accent-text: #a5b4fc;
-          --accent-soft: rgba(99, 102, 241, 0.16);
-          --accent-border: rgba(129, 140, 248, 0.38);
-          --accent-solid: #4f46e5;
-          --accent-solid-hover: #4338ca;
-          --focus: #a5b4fc;
+          --bg: #0f0b17;
+          --surface: #171220;
+          --surface-2: #1f192c;
+          --surface-3: #2a2239;
+          --border: #2e2640;
+          --border-strong: #43385c;
+          --text: #f1ecf9;
+          --text-2: #d1c7e0;
+          --text-muted: #a69bbd;
+          --accent: #a78bfa;
+          --accent-hover: #c4b5fd;
+          --accent-text: #c4b5fd;
+          --accent-soft: rgba(139, 92, 246, 0.18);
+          --accent-border: rgba(167, 139, 250, 0.42);
+          --accent-solid: #7c3aed;
+          --accent-solid-hover: #6d28d9;
+          --focus: #c4b5fd;
           --ad-bg: #1c1710;
           --ad-border: #4a3a1f;
           --ad-accent: #f59e0b;
@@ -112,11 +113,11 @@
           --success: #34d399;
           --success-soft: rgba(52, 211, 153, 0.12);
           --success-border: rgba(52, 211, 153, 0.32);
-          --header-bg: rgba(11, 15, 23, 0.86);
-          --code-bg: #070b14;
-          --code-border: #1e293b;
+          --header-bg: rgba(23, 18, 32, 0.86);
+          --code-bg: #130f1f;
+          --code-border: #2b2340;
           --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-          --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+          --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
           --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6);
         }
       }
@@ -165,7 +166,7 @@
       }
 
       ::selection {
-        background: rgba(79, 70, 229, 0.18);
+        background: rgba(124, 58, 237, 0.18);
       }
 
       .skip-link {
@@ -447,9 +448,9 @@
         gap: 8px;
         padding: 5px 12px 5px 10px;
         border-radius: var(--radius-full);
-        background: var(--ad-bg);
-        border: 1px solid var(--ad-border);
-        color: var(--ad-accent);
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent-text);
         font-size: 12.5px;
         font-weight: 700;
         letter-spacing: 0.01em;
@@ -460,7 +461,7 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: var(--ad-accent);
+        background: var(--accent);
         flex: 0 0 auto;
       }
 
@@ -718,7 +719,7 @@
       }
 
       .code-head .browser-dots i {
-        background: #334155;
+        background: #3e3454;
       }
 
       .code-card pre {
@@ -1421,11 +1422,12 @@
           <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
             <defs>
               <linearGradient id="cg-logo" x1="0" y1="0" x2="1" y2="1">
-                <stop stop-color="#6366f1" />
-                <stop offset="1" stop-color="#14b8a6" />
+                <stop stop-color="#c4b5fd" />
+                <stop offset="0.55" stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#e879f9" />
               </linearGradient>
             </defs>
-            <rect width="64" height="64" rx="16" fill="#101828" />
+            <rect width="64" height="64" rx="16" fill="#171122" />
             <path
               d="M24 20 12 32l12 12M40 20l12 12-12 12M36 16l-8 32"
               stroke="url(#cg-logo)"
@@ -1615,7 +1617,7 @@
               <img
                 src="assets/privacy-settings.png"
                 width="1280"
-                height="1479"
+                height="1495"
                 loading="lazy"
                 alt="Privacy settings page showing the personalization toggle, GPC status, stored topic tags with expiry, and buttons to delete ad data."
               />
@@ -1813,7 +1815,7 @@
               <img
                 src="assets/admin-dashboard.png"
                 width="1280"
-                height="2604"
+                height="2959"
                 loading="lazy"
                 alt="CodeGlow admin console showing KPIs, delivery funnel, personalization share, house ad fallback, and a campaign review queue."
               />
@@ -1984,7 +1986,7 @@
                     <img
                       src="assets/advertise-page.png"
                       width="1280"
-                      height="2507"
+                      height="2437"
                       loading="lazy"
                       alt="CodeGlow advertise page with placement preview, USD rate card, live quote calculator, topic targeting checkboxes, and the ad application form."
                     />
@@ -2094,15 +2096,23 @@
         <div class="wrap">
           <div class="section-head">
             <p class="eyebrow">Roadmap</p>
-            <h2 id="roadmap-title">What comes after the v0.2.0-beta demo</h2>
+            <h2 id="roadmap-title">What comes after the v0.3.0-beta demo</h2>
             <p class="lead">
               This Beta is a working end-to-end demo: chat, ad serving, consent, billing math, and admin review.
-              <strong>v0.2.0-beta</strong> shipped 16 reliability, privacy, and UX bug fixes plus a UI color/detail
-              refresh; here is what we plan to build next.
+              <strong>v0.3.0-beta</strong> shipped the <strong>Violet Dusk</strong> UI redesign — a violet design
+              system, a modular token-driven CSS architecture, and every page redrawn in light/dark and EN/中文;
+              here is what we plan to build next.
             </p>
           </div>
 
           <ul class="roadmap">
+            <li>
+              <span class="pill pill-success">Shipped</span>
+              <div>
+                <strong>Violet Dusk UI redesign — v0.3.0-beta</strong>
+                <span class="roadmap-desc">Violet design tokens (#7C3AED light / #A78BFA dark) with amber reserved for ad disclosure, 29 modular CSS files sourced from one tokens file, and every page redrawn in light/dark and EN/中文.</span>
+              </div>
+            </li>
             <li>
               <span class="pill">Planned</span>
               <div>
@@ -2163,10 +2173,10 @@
           <div class="footer-brand">
             <a class="brand" href="#top" aria-label="CodeGlow home">
               <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                <rect width="64" height="64" rx="16" fill="#101828" />
+                <rect width="64" height="64" rx="16" fill="#171122" />
                 <path
                   d="M24 20 12 32l12 12M40 20l12 12-12 12M36 16l-8 32"
-                  stroke="#818cf8"
+                  stroke="#a78bfa"
                   stroke-width="5"
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -2186,7 +2196,7 @@
             <ul>
               <li><a href="https://github.com/llinok111/codeglow" rel="noopener">GitHub repository</a></li>
               <li><a href="https://github.com/llinok111/codeglow#readme" rel="noopener">README &amp; docs</a></li>
-              <li><a href="https://github.com/llinok111/codeglow/releases/tag/v0.2.0-beta" rel="noopener">Release v0.2.0-beta</a></li>
+              <li><a href="https://github.com/llinok111/codeglow/releases/tag/v0.3.0-beta" rel="noopener">Release v0.3.0-beta</a></li>
               <li><a href="https://github.com/llinok111/codeglow/issues" rel="noopener">Issues &amp; feedback</a></li>
             </ul>
           </div>

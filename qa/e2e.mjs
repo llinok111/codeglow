@@ -347,7 +347,7 @@ async function main() {
       check((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'ThemeSwitch sets data-theme=dark');
       check((await page.evaluate(() => localStorage.getItem('cg_theme_v1'))) === 'dark', 'theme preference persists in cg_theme_v1');
       const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      check(darkBg === 'rgb(11, 15, 23)', `dark theme applies dark page background (${darkBg})`);
+      check(darkBg === 'rgb(15, 11, 23)', `dark theme applies dark page background (${darkBg})`);
       const darkAdBg = await page.locator('[data-testid="ad-card"]').evaluate((el) => getComputedStyle(el).backgroundColor);
       check(darkAdBg === 'rgb(28, 23, 16)', `dark theme uses warm dark ad card background (${darkAdBg})`);
       await page.reload({ waitUntil: 'domcontentloaded' });
@@ -514,7 +514,7 @@ async function main() {
       const quoteText = await page.locator('[data-testid="quote-panel"]').innerText();
       check(quoteText.includes('$'), 'quote panel shows a USD estimate');
       const quoteBg = await page.locator('[data-testid="quote-panel"]').evaluate((el) => getComputedStyle(el).backgroundColor);
-      check(quoteBg === 'rgb(241, 243, 247)', `quote panel uses light surface-2 background (${quoteBg})`);
+      check(quoteBg === 'rgb(243, 240, 249)', `quote panel uses light surface-2 background (${quoteBg})`);
       await page.locator('#apply').scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       await shot(page, '14-advertise-form-topics.png', true);
@@ -901,7 +901,7 @@ async function main() {
       const composerShadow = await page.locator('.composer').evaluate((el) => getComputedStyle(el).boxShadow);
       check(composerShadow.includes('3px'), 'composer shows a 3px focus-within ring');
       const placeholderColor = await page.locator('[data-testid="composer-input"]').evaluate((el) => getComputedStyle(el, '::placeholder').color);
-      check(placeholderColor === 'rgb(91, 101, 119)', `composer placeholder uses --text-muted (#5B6577, computed ${placeholderColor})`);
+      check(placeholderColor === 'rgb(105, 92, 128)', `composer placeholder uses --text-muted (#695C80, computed ${placeholderColor})`);
 
       // Skeleton height equals loaded height (no CLS)
       const loadedH = (await rectOf(page, '[data-testid="ad-card"]')).height;
@@ -1467,7 +1467,7 @@ async function main() {
     }
 
     // ============================================================
-    // Phase 11 — Regression checks for bug fixes (chat retry/long payload, language switch, consent failure, multi-tab, stale consent, timezone offset, admin re-review)
+    // Phase 11 — Regression checks for bug fixes
     // ============================================================
     console.log('\nPhase 11: regression fixes — chat retry/long payload, language switch, consent failure, multi-tab, stale consent, timezone offset, admin re-review');
     {

@@ -665,7 +665,7 @@ export function AdminPage() {
             </section>
 
             <section className="kpi-grid" aria-label={t('Key metrics', '核心指标')}>
-              <div className="kpi-card kpi-indigo">
+              <div className="kpi-card kpi-accent">
                 <div className="kpi-top">
                   <span className="kpi-icon">
                     <IconEye size={18} />
@@ -682,7 +682,7 @@ export function AdminPage() {
                   )}
                 </span>
               </div>
-              <div className="kpi-card kpi-teal">
+              <div className="kpi-card kpi-success">
                 <div className="kpi-top">
                   <span className="kpi-icon">
                     <IconClick size={18} />
@@ -699,7 +699,7 @@ export function AdminPage() {
                   )}
                 </span>
               </div>
-              <div className="kpi-card kpi-violet">
+              <div className="kpi-card kpi-accent">
                 <div className="kpi-top">
                   <span className="kpi-icon">
                     <IconChart size={18} />
@@ -711,7 +711,7 @@ export function AdminPage() {
                 </strong>
                 <span className="kpi-sub">{t('Paid clicks / paid impressions', '付费点击 / 付费曝光')}</span>
               </div>
-              <div className="kpi-card kpi-blue">
+              <div className="kpi-card kpi-accent">
                 <div className="kpi-top">
                   <span className="kpi-icon">
                     <IconLayers size={18} />
@@ -728,7 +728,7 @@ export function AdminPage() {
                   )}
                 </span>
               </div>
-              <div className="kpi-card kpi-amber">
+              <div className="kpi-card kpi-warning">
                 <div className="kpi-top">
                   <span className="kpi-icon">
                     <IconWallet size={18} />
@@ -745,7 +745,7 @@ export function AdminPage() {
                   )}
                 </span>
               </div>
-              <div className={`kpi-card kpi-rose${summary.pending_review_count > 0 ? ' is-attention' : ''}`}>
+              <div className={`kpi-card kpi-danger${summary.pending_review_count > 0 ? ' is-attention' : ''}`}>
                 <div className="kpi-top">
                   <span className="kpi-icon">
                     <IconClock size={18} />

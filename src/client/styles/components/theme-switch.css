@@ -1,0 +1,73 @@
+/* ============================================================
+   Theme switch — segmented Light / Dark / System control
+   ============================================================ */
+
+.theme-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-0-5);
+  width: 100%;
+  padding: var(--space-0-5);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.theme-switch button {
+  height: 32px;
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+
+.theme-switch button:hover {
+  color: var(--text-2);
+}
+
+.theme-switch button.is-active {
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-xs);
+}
+
+.theme-switch-compact {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 960px) {
+  .theme-switch-compact button {
+    height: 44px;
+  }
+}
+
+.theme-switch-full {
+  padding: var(--space-1);
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.theme-switch-full button {
+  height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-label);
+  gap: var(--space-1-5);
+}
+
+@media (max-width: 640px) {
+  .theme-switch-full button {
+    height: 44px;
+  }
+}

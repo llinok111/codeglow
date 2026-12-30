@@ -1,0 +1,44 @@
+/* ============================================================
+   Brand — logo lockup used in sidebar, subpage nav, admin login
+   ============================================================ */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px var(--focus-ring-soft));
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--lh-1-15);
+  min-width: 0;
+}
+
+.brand-text strong {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  letter-spacing: var(--ls-tightish);
+}
+
+.brand-text small {
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wider);
+  color: var(--text-muted);
+  margin-top: var(--space-0-5);
+}
+
+.subpage-nav .brand-text strong {
+  font-size: var(--fs-control);
+}

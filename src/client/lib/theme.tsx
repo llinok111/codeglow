@@ -53,7 +53,7 @@ export function applyTheme(pref: ThemePref, animate: boolean): ResolvedTheme {
   root.dataset.themePref = pref;
   root.style.colorScheme = resolved;
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = resolved === 'dark' ? '#0B0F17' : '#F6F7F9';
+  if (themeColor) themeColor.content = resolved === 'dark' ? '#0f0b17' : '#f7f5fb';
   if (animate && changed && !prefersReducedMotion()) {
     root.classList.add('theme-transition');
     if (transitionTimer !== null) window.clearTimeout(transitionTimer);

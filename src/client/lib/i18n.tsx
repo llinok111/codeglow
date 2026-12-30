@@ -75,11 +75,11 @@ export function useI18n(): I18nValue {
   return useContext(I18nContext);
 }
 
-export function LanguageSwitch({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+export function LanguageSwitch() {
   const { lang, setLang, t } = useI18n();
   return (
     <div
-      className={`lang-switch${tone === 'dark' ? ' lang-switch-dark' : ''}`}
+      className="lang-switch"
       role="group"
       aria-label={t('Language', '语言')}
       data-testid="language-switch"
